@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths New Gen</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a course website for a teacher project, deep-space mood, confident and playful
+   IDEA: a planetarium of maths: lessons float as glass cards in a star field, the cover planet is a neon maths globe
+   PICTURE: neon artwork with orbiting maths symbols; glowing card grid on the menu
+   COLOUR and TYPE: night #03060f, cyan #7fe3ff glow, violet #b9adff, pink #ffb8cf; Manrope 800 + Noto Sans Thai
+   LAYOUT: three views on one page: cover -> card menu -> full-screen lesson viewer with 16:9 frame and thumbnails */
+:root{color-scheme:dark;--bg:#03060f;--ink:#eef3ff;--muted:#8892ad;--cyan:#7fe3ff;--violet:#b9adff;--pink:#ffb8cf;--line:rgba(127,227,255,.16);
+--d:"Manrope","Noto Sans Thai",sans-serif;--b:"Noto Sans Thai",Tahoma,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--b);overflow-x:clip}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+.sky,.stars,.stars.far{position:fixed;inset:0;pointer-events:none}
+.sky{z-index:-4;background:radial-gradient(at 20% 10%,rgba(90,120,255,.2),transparent 50%),radial-gradient(at 85% 90%,rgba(200,90,220,.16),transparent 50%),radial-gradient(at 50% 50%,#0a1030,#03060f 70%)}
+.stars{z-index:-3;background-image:radial-gradient(1.6px 1.6px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 140px 210px,rgba(255,255,255,.85),transparent),radial-gradient(2px 2px at 260px 90px,rgba(200,235,255,.95),transparent),radial-gradient(1px 1px at 330px 300px,#fff,transparent),radial-gradient(1.4px 1.4px at 470px 160px,rgba(255,240,220,.9),transparent);background-size:520px 380px;animation:up 70s linear infinite}
+.stars.far{opacity:.55;background-size:300px 240px;animation-duration:140s}
+@keyframes up{to{background-position:0 -380px}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.shell{width:min(1420px,100%);margin:0 auto;padding:22px clamp(18px,4.8vw,72px) 32px;min-height:100svh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.mark{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(127,227,255,.4))}
+.brand b{display:block;font:800 15px var(--d);letter-spacing:-.02em}.brand small{display:block;color:var(--muted);font:700 10px var(--d);letter-spacing:.08em;text-transform:uppercase}
+.pill{min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(16,26,52,.7);backdrop-filter:blur(14px);font:700 12px var(--d);letter-spacing:.03em;text-decoration:none;color:#dfe6f7}
+a.pill:hover,a.pill:focus-visible{border-color:rgba(127,227,255,.6);background:rgba(127,227,255,.14)}
+.num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(127,227,255,.18);color:var(--cyan);font-size:10px}
+.eyebrow{display:flex;align-items:center;gap:11px;margin:0;color:var(--cyan);font:800 12px var(--d);letter-spacing:.12em;text-transform:uppercase}
+.eyebrow::before{content:"";width:34px;height:2px;background:var(--cyan)}
+/* cover */
+.cover{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;padding:clamp(30px,6vh,70px) 0}
+.title{margin:18px 0 0;font:800 clamp(52px,7.2vw,108px)/.92 var(--d);letter-spacing:-.05em}
+.title span{display:block}
+.title .g{background:linear-gradient(90deg,var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:.62em}
+.title .o{color:transparent;-webkit-text-stroke:1.5px #cfe9ff;text-shadow:6px 6px 0 rgba(127,227,255,.12)}
+.lead{margin:22px 0 0;font-size:clamp(17px,1.6vw,20px);max-width:36em}.lead b{color:var(--cyan)}
+.agenda{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.agenda li{border-top:1px solid var(--line)}
+.agenda a{display:flex;gap:16px;padding:11px 0;text-decoration:none;font-weight:500}
+.agenda a:hover{color:var(--cyan)}
+.agenda span{color:var(--cyan);font:800 13px var(--d);min-width:22px;padding-top:2px}
+.go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:14px}
+.start{min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#fff;color:#03060f;font:800 17px var(--b);text-decoration:none;display:inline-grid;place-items:center;box-shadow:0 0 30px rgba(127,227,255,.35)}
+.start:hover,.start:focus-visible{transform:translateY(-2px)}
+.globe{width:min(100%,560px);justify-self:center;animation:bob 12s ease-in-out infinite}
+.globe .orb{transform-origin:250px 250px;animation:spin 60s linear infinite}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font:700 11px var(--d);letter-spacing:.04em;text-transform:uppercase}
+/* menu */
+.intro{container-type:inline-size;padding:clamp(50px,8vh,96px) 0 clamp(26px,3.5vw,44px)}
+.intro h1{margin:14px 0 0;font:800 clamp(10px,2.08cqw,26px)/1.25 var(--d);letter-spacing:-.02em;white-space:nowrap;overflow-x:auto}
+.intro .eyebrow{font-size:clamp(8px,1.5cqw,17px);line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
+.row4{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:inherit}
+.card{position:relative;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;isolation:isolate;padding:14px;border:1px solid rgba(127,227,255,.22);border-radius:clamp(20px,2.4vw,34px);background:radial-gradient(circle at 85% 0%,rgba(127,227,255,.16),transparent 45%),radial-gradient(circle at 0% 100%,rgba(185,173,255,.14),transparent 50%),linear-gradient(160deg,rgba(16,26,52,.92),rgba(6,10,22,.92));box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 20px 60px rgba(0,0,0,.45);text-decoration:none;text-align:center;transition:transform .28s,box-shadow .28s,border-color .28s;animation:rise .7s both}
+.card::before{content:"";position:absolute;width:42%;aspect-ratio:1;right:-15%;top:-34%;border:1px solid rgba(127,227,255,.22);border-radius:50%;box-shadow:0 0 40px rgba(127,227,255,.12);z-index:-1}
+.card:hover,.card:focus-visible{transform:translateY(-7px) rotate(-.25deg);border-color:rgba(127,227,255,.7);box-shadow:0 0 0 1px rgba(127,227,255,.35),0 0 46px rgba(127,227,255,.28),0 24px 70px rgba(0,0,0,.5);outline:none}
+.card b{font:800 clamp(1.5rem,2.6vw,2.9rem)/1.02 var(--d);letter-spacing:-.045em;text-wrap:balance}
+.row4 .card b{font-size:clamp(1.3rem,1.9vw,2.1rem);line-height:1.15}
+.card small{position:absolute;left:18px;top:14px;color:var(--cyan);font:800 11px var(--d);letter-spacing:.1em}
+.sec{grid-column:1/-1;aspect-ratio:auto;min-height:clamp(96px,11vw,170px);background:radial-gradient(at 50% 120%,rgba(127,227,255,.28),transparent 60%),linear-gradient(90deg,rgba(20,34,70,.95),rgba(8,12,28,.95) 50%,rgba(36,24,70,.95));animation:rise .7s both}
+.sec b{font-size:clamp(2rem,4.4vw,4.6rem);padding:.05em 0 .15em;background:linear-gradient(90deg,var(--violet),var(--cyan) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot.m{margin-top:52px}
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(rgba(3,6,15,.6),rgba(3,6,15,.85)),radial-gradient(at 50% 40%,#0c1638,#03060f 70%);animation:rise .3s both}
+.viewer[hidden],.shell[hidden]{display:none}
+.vbar{min-height:70px;display:grid;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) minmax(120px,.6fr);align-items:center;gap:14px;padding:10px clamp(14px,3.5vw,52px);background:rgba(6,10,24,.88);border-bottom:1px solid var(--line)}
+.vbar h2{margin:0;text-align:center;font:800 18px var(--d)}.vbar p{margin:0;text-align:center;color:var(--muted);font-size:13px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid rgba(127,227,255,.28);border-radius:999px;background:rgba(16,26,52,.85);color:#dfe6f7;font:700 13px var(--b)}
+.btn:hover:not(:disabled),.btn:focus-visible{background:rgba(127,227,255,.2);outline:2px solid rgba(127,227,255,.45)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.vbar .btn:first-child{justify-self:start}.vact{justify-self:end}
+.stage{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,2vw,24px);padding:clamp(12px,2.2vw,30px) clamp(12px,3vw,42px)}
+.nav{width:48px;height:48px;padding:0;font:800 22px var(--d)}
+.frame{justify-self:center;width:min(100%,calc((100svh - 230px)*1.7778));aspect-ratio:16/9;overflow:hidden;border-radius:clamp(12px,2vw,24px);background:#fff;color:#1d2230;border:1px solid rgba(160,225,255,.55);box-shadow:0 0 0 4px rgba(127,227,255,.08),0 0 40px rgba(127,227,255,.35),0 0 120px rgba(90,150,255,.22),0 30px 80px rgba(0,0,0,.65);container-type:inline-size}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:12px clamp(14px,3.5vw,52px);background:rgba(6,10,24,.9);border-top:1px solid var(--line);min-height:88px}
+.thumb{flex:0 0 112px;aspect-ratio:16/9;border:2px solid transparent;border-radius:10px;padding:6px;background:linear-gradient(145deg,#121c38,#0a1022);color:#cfeeff;font:800 10px/1.2 var(--d);display:grid;place-items:center;text-align:center}
+.thumb.next-t{flex-basis:150px;margin-left:auto;border-color:rgba(127,227,255,.35);background:linear-gradient(145deg,#1a2a56,#101a38);color:#9fb3d9;font-weight:700}.thumb.next-t b{color:var(--cyan);font-size:11px}.thumb.next-t.glow{border-color:var(--cyan);box-shadow:0 0 18px rgba(127,227,255,.45)}.thumb[hidden]{display:none}
+.thumb.on{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(127,227,255,.25)}
+/* slide skeleton (inside frame, sized in cqw) */
+.sl{height:100%;padding:4.4cqw 5cqw;display:flex;flex-direction:column;font-size:1.5cqw}
+.sl .k{color:#5d518e;font:800 1.15cqw var(--d);letter-spacing:.12em;text-transform:uppercase}
+.sl h3{margin:.6cqw 0 2.4cqw;font:800 3.6cqw/1.1 var(--d);letter-spacing:-.03em}
+.sl .body{flex:1;min-height:0;display:grid;gap:2cqw}
+.two{grid-template-columns:1.25fr 1fr;align-items:stretch}
+.ph{border:.18cqw dashed #b9b3dc;border-radius:1.4cqw;background:repeating-linear-gradient(135deg,#f6f5ff 0 1cqw,#fbfaff 1cqw 2cqw);display:grid;place-items:center;text-align:center;color:#7a7396;font-size:1.4cqw;padding:1cqw}
+.bx{border:.15cqw solid #e3e0f3;border-radius:1.2cqw;padding:1.4cqw 1.6cqw;background:#fbfbff}
+.bx b{display:block;font:800 1.6cqw var(--d);margin-bottom:.6cqw}
+.ln{height:1cqw;border-radius:1cqw;background:#ecebf6;margin-top:.7cqw}.ln.s{width:60%}
+.stk{display:grid;gap:1.4cqw;align-content:start}
+.n{display:inline-grid;place-items:center;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#1d2230;color:#fff;font:800 1.2cqw var(--d);margin-right:1cqw;vertical-align:middle}
+.ppl{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;text-align:center}
+.ppl .portrait{position:relative;height:25cqw;overflow:hidden;border-radius:1.4cqw;border:1px solid #dedaf1;background:#f6f5ff;margin-bottom:.9cqw}
+.ppl .av{position:absolute;height:var(--portrait-height);width:auto;max-width:none;left:50%;top:var(--portrait-top);transform:translateX(var(--portrait-center))}
+.pbox.member-pop .pimg{display:block;aspect-ratio:auto;padding:12px}
+.member-pop .pt,.member-pop .pl{display:none}
+.member-zoom-viewport{height:min(50svh,460px);overflow:auto}
+.member-zoom-stage{display:grid;place-items:center;width:100%;height:100%}
+.member-zoom-stage.is-zoomed{width:200%;height:200%}
+#pi .member-zoom-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain}
+.member-zoom-toggle{margin-top:10px;padding:8px 14px;border:1px solid #cfc8e7;border-radius:8px;background:#fff;color:#312854;font:700 14px var(--b)}
+.ppl .adv .portrait{border-color:#ceabfa;background:#f3edff}
+.ppl b{display:block;font-size:1.43cqw;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
+.ppl .member-detail{display:block;margin-top:.4cqw;color:#625984;font-size:clamp(6px,1.35cqw,18px)}
+
+.g3{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.steps{grid-template-columns:1fr 1fr;align-content:start;gap:1.2cqw 3cqw}
+.steps div{display:flex;align-items:center;border-bottom:.12cqw solid #ecebf6;padding-bottom:1cqw}
+.tools{display:flex;flex-wrap:wrap;gap:1.2cqw;align-content:start}.tools span{border:.15cqw solid #1d2230;border-radius:5cqw;padding:.8cqw 2cqw;font-weight:500}.tools .opt{border-style:dashed;color:#7a7396}
+.end{display:grid;place-items:center;text-align:center;height:100%;background:radial-gradient(at 50% 120%,#e8f6ff,#fff 60%)}
+.end b{font:800 9cqw var(--d);letter-spacing:-.05em;background:linear-gradient(90deg,#5d518e,#1f9bb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.frame .ph,.frame .bx,.frame .ppl>div,.frame .steps>div,.frame .tools span{cursor:pointer;transition:transform .18s,box-shadow .18s}
+.frame .ph:hover,.frame .bx:hover,.frame .ppl>div:hover,.frame .steps>div:hover,.frame .tools span:hover{transform:translateY(-.3cqw);box-shadow:0 .6cqw 2cqw rgba(93,81,142,.22)}
+
+.mpop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(3,6,15,.66);backdrop-filter:blur(8px);animation:rise .25s both}
+.mpop[hidden]{display:none}
+.mbox{position:relative;width:min(1000px,100%);max-height:calc(100svh - 32px);overflow:auto;border-radius:26px;padding:clamp(16px,2.4vw,26px);border:1px solid rgba(127,227,255,.35);background:radial-gradient(circle at 85% 0%,rgba(127,227,255,.16),transparent 45%),linear-gradient(160deg,rgba(16,26,52,.97),rgba(6,10,22,.97));box-shadow:0 0 50px rgba(127,227,255,.25),0 30px 80px rgba(0,0,0,.6)}
+.mhead{display:flex;align-items:center;gap:12px;margin:0 52px 14px 0}
+.mhead h2{margin:0;font:800 clamp(20px,2.4vw,28px) var(--d);letter-spacing:-.02em}
+.mhead span{color:var(--muted);font-size:13px}
+.mbox .frame{width:100%}
+.mrow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.mrow .thumbs{flex:1;padding:0;background:none;border:0;min-height:0}
+.mrow .thumb{flex-basis:100px}
+.mbox .pclose{background:rgba(16,26,52,.9);color:#fff;border-color:rgba(127,227,255,.35)}
+.mopen{margin-left:auto;text-decoration:none;display:inline-grid;place-items:center;color:#03060f;background:#fff;border-color:#fff}
+.pop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(3,6,15,.62);backdrop-filter:blur(6px);animation:rise .22s both}
+.pop[hidden]{display:none}
+.pbox{position:relative;width:min(760px,100%);max-height:calc(100svh - 40px);overflow:auto;background:#fff;color:#1d2230;border-radius:22px;padding:clamp(20px,3vw,34px);border:1px solid rgba(160,225,255,.6);box-shadow:0 0 0 4px rgba(127,227,255,.1),0 0 50px rgba(127,227,255,.35),0 30px 80px rgba(0,0,0,.6)}
+.pbox .k{color:#5d518e;font:800 12px var(--d);letter-spacing:.12em;text-transform:uppercase}
+.pbox h3{margin:6px 48px 18px 0;font:800 clamp(24px,3vw,32px)/1.15 var(--d);letter-spacing:-.02em}
+.pbox .pimg{aspect-ratio:16/9;border:2px dashed #b9b3dc;border-radius:14px;background:repeating-linear-gradient(135deg,#f6f5ff 0 12px,#fbfaff 12px 24px);display:grid;place-items:center;color:#7a7396;text-align:center;padding:12px}
+.pbox .pl{height:12px;border-radius:6px;background:#ecebf6;margin-top:10px}.pbox .pl.s{width:55%}
+.pbox .pt{margin:18px 0 4px;font:800 16px var(--d)}
+.pclose{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:1px solid #e3e0f3;background:#fff;font-size:22px;color:#1d2230}
+.pclose:hover,.pclose:focus-visible{background:#eeeaff}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media(max-width:980px){.cover{grid-template-columns:1fr}.globe{max-width:340px;order:-1}.grid,.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid,.row4,.agenda{grid-template-columns:minmax(0,1fr)}
+.vbar{grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px}.vact .btn{padding:8px 10px}
+.stage{grid-template-columns:1fr;padding:12px 10px 70px;position:relative;align-items:start}.frame{width:100%}
+.nav{position:absolute;bottom:12px;width:calc(50% - 16px)}.nav.p{left:10px}.nav.x{right:10px}.thumb{flex-basis:90px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#coverView .title{font-size:clamp(36px,5.8vw,86px);line-height:1.05}
+#coverView .project-th{margin-top:16px;color:var(--cyan);font:700 clamp(19px,2.15vw,32px)/1.5 var(--b);letter-spacing:0}
+.project-en{font-size:clamp(14px,1.4vw,18px);color:var(--muted);margin-top:12px}
+#coverView{padding-block:clamp(10px,2svh,22px)}
+#coverView .cover{padding-block:clamp(10px,2.8svh,32px)}
+#coverView .title{margin-top:0;font-size:clamp(32px,min(5.8vw,9.5svh),86px)}
+#coverView .project-th{margin-top:clamp(8px,1.6svh,16px);font-size:clamp(17px,min(2.15vw,3.6svh),32px);line-height:1.4}
+#coverView .project-en{margin-top:clamp(6px,1.2svh,12px);line-height:1.45}
+#coverView .agenda{margin-top:clamp(10px,2.4svh,26px);column-gap:clamp(12px,2vw,28px)}
+#coverView .agenda a{padding-block:clamp(4px,1svh,10px);gap:clamp(6px,1vw,16px);font-size:clamp(12px,2svh,16px);line-height:1.4}
+#coverView .go{margin-top:clamp(10px,2.4svh,28px);gap:10px}
+#coverView .globe{width:min(100%,560px,72svh)}
+#coverView .foot{padding-top:clamp(6px,1.2svh,14px);gap:6px 20px}
+@media(max-width:980px){
+ #coverView .cover{gap:10px}
+ #coverView .globe{width:min(62vw,34svh,340px)}
+}
+.cover-preview{position:fixed;z-index:10;box-sizing:border-box;width:min(390px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(16,26,54,.88);backdrop-filter:blur(8px);color:#fff;box-shadow:0 8px 24px #0006}
+.cover-preview .frame{opacity:.9}
+@media(prefers-reduced-motion:no-preference){
+ .cover-preview:not([hidden]){animation:cover-preview-fade 140ms ease-out}
+ @keyframes cover-preview-fade{from{opacity:0}to{opacity:1}}
+}
+.cover-preview h2{font-size:16px;margin:0 0 10px}
+.cover-preview .frame{width:100%;margin:0;box-shadow:none}
+#cards .menu-heading{grid-column:1/-1;margin:0}
+#cards .outcomes-card{grid-column:1/-1;justify-self:center;width:min(100%,480px)}
+#cards .card:not(.sec) b{font-size:clamp(1rem,1.6vw,1.35rem);line-height:1.28;letter-spacing:-.02em;overflow-wrap:anywhere}
+#cards .card:has(small){padding-block:32px 16px}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div><div class="stars far" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div>
+
+<div class="shell" id="coverView">
+<header class="top"><a class="brand" href="#cover"><img class="mark" src="img/logo.png" alt="โลโก้ Maths New Gen"><span><b>Maths New Gen</b><small>Interactive maths for M.1–M.3</small></span></a>
+<span class="pill">MAE 66-411 · Project for Teacher</span></header>
+<main class="cover">
+<div>
+<h1 class="title"><span>Maths New Gen</span><span class="project-th">: นวัตกรรมการเรียนรู้คณิตศาสตร์เชิงโต้ตอบสำหรับนักเรียนระดับมัธยมศึกษาตอนต้น</span></h1>
+<p class="lead project-en" lang="en">Maths New Gen : An Interactive Mathematics Learning Innovation for Lower Secondary Students</p>
+<ol class="agenda" id="agenda"></ol>
+<div class="go"><a class="start" href="#menu">เริ่ม</a><span>นำเสนอโดย นักศึกษาชั้นปีที่ 4 มหาวิทยาลัยวลัยลักษณ์ · อาจารย์ที่ปรึกษา</span></div>
+</div>
+<svg class="globe" viewBox="0 0 500 500" role="img" aria-label="โลโก้ Maths New Gen บนลูกโลกนีออนและสัญลักษณ์คณิตศาสตร์">
+<defs>
+<radialGradient id="globe-fade" gradientUnits="userSpaceOnUse" cx="250" cy="250" r="248">
+<stop offset=".72" stop-color="white"/>
+<stop offset=".88" stop-color="white" stop-opacity=".8"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</radialGradient>
+<mask id="globe-mask"><rect width="500" height="500" fill="url(#globe-fade)"/></mask>
+</defs>
+<image href="img/neon-globe.png" width="500" height="500" mask="url(#globe-mask)"/>
+<g class="orb" font-family="Manrope" font-weight="800" fill="#7fe3ff">
+<ellipse cx="250" cy="250" rx="235" ry="235" fill="none" stroke="#7fe3ff" stroke-opacity=".18" stroke-dasharray="3 9"/>
+<text x="250" y="22" font-size="26" text-anchor="middle">π</text><text x="478" y="258" font-size="24" fill="#ffb8cf">√</text>
+<text x="250" y="492" font-size="24" text-anchor="middle" fill="#b9adff">x²</text><text x="8" y="258" font-size="26">Σ</text>
+</g>
+</svg>
+</main>
+<footer class="foot"><span>© 2026 Maths New Gen · MAE 66-411</span><span>Project for Teacher</span></footer>
+</div>
+
+<aside class="cover-preview" id="coverPreview" aria-hidden="true" hidden></aside>
+<div class="shell" id="menuView" hidden>
+<header class="top"><a class="brand" href="#cover"><img class="mark" src="img/logo.png" alt="โลโก้ Maths New Gen"><span><b>Maths New Gen</b><small>Interactive maths for M.1–M.3</small></span></a>
+<div style="display:flex;gap:10px"><a class="pill" href="#cover" lang="en">‹ Cover</a><span class="pill"><span class="num">02</span>Contents</span></div></header>
+<main>
+<section class="intro"><p class="eyebrow">Maths New Gen · MAE 66-411 Project for Teacher</p><h1 lang="en">Maths New Gen : An Interactive Mathematics Learning Innovation for Lower Secondary Students</h1><a class="start" href="#member" style="margin-top:22px">▶ Order of Presentation</a></section>
+<section class="grid" id="cards" aria-label="สารบัญ"></section>
+</main>
+<footer class="foot m"><span>Maths New Gen · Interactive Mathematics Learning Innovation</span><span>MAE 66-411 Project for Teacher</span></footer>
+</div>
+
+<section class="viewer" id="viewer" hidden aria-label="ตัวดูเนื้อหา">
+<header class="vbar"><button class="btn" id="back">‹ กลับสารบัญ</button><div><h2 id="vt"></h2><p id="vp"></p></div><div class="vact"><button class="btn" id="fs">เต็มหน้าจอ</button></div></header>
+<div class="stage"><button class="btn nav p" id="prev" aria-label="สไลด์ก่อนหน้า">‹</button><figure class="frame" id="frame" style="margin:0"></figure><button class="btn nav x" id="next" aria-label="สไลด์ถัดไป">›</button></div>
+<nav class="thumbs" id="thumbs" aria-label="เลือกสไลด์"></nav>
+</section>
+
+<div class="mpop" id="mpop" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><button class="pclose" id="mclose" aria-label="ปิดหน้าต่าง">×</button>
+<div class="mhead"><div><h2 id="mt"></h2><span id="mp"></span></div></div>
+<figure class="frame" id="mframe" style="margin:0"></figure>
+<div class="mrow"><button class="btn" id="mprev" aria-label="สไลด์ก่อนหน้า">‹</button><nav class="thumbs" id="mthumbs" aria-label="เลือกสไลด์"></nav><button class="btn" id="mnext" aria-label="สไลด์ถัดไป">›</button><a class="btn mopen" id="mopen" href="#">เปิดนำเสนอเต็มจอ ›</a></div></div></div>
+<div class="pop" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pbox"><button class="pclose" id="pclose" aria-label="ปิดหน้าต่าง">×</button><div class="k" id="pk"></div><h3 id="pt"></h3><div class="pimg" id="pi">พื้นที่สำหรับภาพ วิดีโอ หรือสื่อโต้ตอบ</div><div class="pt">รายละเอียด</div><div class="pl"></div><div class="pl"></div><div class="pl s"></div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ph=t=>`<div class="ph">${t}</div>`, ln='<div class="ln"></div><div class="ln s"></div>';
+const S=(k,h,body)=>`<div class="sl"><div class="k">${k}</div><h3>${h}</h3>${body}</div>`;
+const lessonSlides=(k,h,inter)=>[
+ ['ภาพรวม',S(k,h,`<div class="body two">${ph('ภาพปกบทเรียน')}<div class="stk"><div class="bx"><b>จุดประสงค์</b>${ln}</div><div class="bx"><b>เนื้อหาหลัก</b>${ln}</div></div></div>`)],
+ ['Interactive',S(k,h,`<div class="body two">${ph(inter+'<br>พื้นที่สำหรับสื่อโต้ตอบ')}<div class="stk"><div class="bx"><b>ปัญหา</b>${ln}</div><div class="bx"><b>แก้อย่างไร</b>${ln}</div></div></div>`)]];
+const members = [
+ ['66115775', 'Pakawat Thiratantikul', 34, 1, 47],
+ ['66125469', 'Goraput Janopat', 33, 1, 56],
+ ['advisor-cutout', 'Dr.Nutt Tananimit', 36, 1, 45],
+ ['66104621', 'Tanchanok Naksuwan', 59, 1, 70],
+ ['66107731', 'Patcharapon Jitprapai', 30, -1.8, 50]
+];
+const T={
+ member:{t:'Member สมาชิกในกลุ่ม',s:[['สมาชิก',S('Member','สมาชิกในกลุ่ม',`<div class="body ppl">${members.map(([id, name, height, top, center]) => {
+  const isAdvisor = id === 'advisor-cutout';
+  return `<div class="${isAdvisor ? 'adv' : ''}"><div class="portrait" style="--portrait-height:${height}cqw;--portrait-top:${top}cqw;--portrait-center:-${center}%"><img class="av" src="img/${id}.png" alt=""></div><b lang="en">${name}</b><span class="member-detail">${isAdvisor ? 'อาจารย์ที่ปรึกษา' : id}</span></div>`;
+ }).join('')}</div>`)]]},
+ background:{t:'ความสำคัญและที่มา',s:[['ความสำคัญ',S('หัวข้อที่ 1','ความสำคัญและที่มา',`<div class="body two">${ph('ใส่ภาพประกอบ')}<div class="stk"><b style="font:800 1.7cqw var(--d)">คำถาม</b>${[1,2].map(i=>`<div class="bx"><span class="n">${i}</span>คำถามข้อที่ ${i}${ln}</div>`).join('')}</div></div>`)]]},
+ baseline:{t:'Base Line',s:[['ตัวอย่างเว็บ',S('หัวข้อที่ 2','Base Line',`<div class="body two">${ph('ตัวอย่างหน้าเว็บ<br>ภาพหน้าจอเว็บไซต์')}<div class="stk"><div class="bx"><b>ฟังก์ชัน ☰</b>ฟังก์ชันที่ 1 · ฟังก์ชันที่ 2 · ฟังก์ชันที่ 3</div><div class="bx"><b>วิธีการสร้าง</b>Google Sheet${ln}</div></div></div>`)]]},
+ integration:{t:'Integration',s:[['รายวิชา',S('หัวข้อที่ 3','Integration · รายวิชาที่บูรณาการ',`<div class="body g3">${Array.from({length:9},(_,i)=>`<div class="bx"><b>${i?'รหัสวิชา':'EDUM 121'}</b><span style="color:#7a7396">ชื่อวิชา</span></div>`).join('')}</div>`)]]},
+ 'lesson-1':{t:'บทเรียนที่ 1',s:lessonSlides('Individual objectives · บทเรียนที่ 1','สมการเชิงเส้นตัวแปรเดียว','Interactive')},
+ 'lesson-2':{t:'บทเรียนที่ 2',s:lessonSlides('Individual objectives · บทเรียนที่ 2','อัตราส่วน สัดส่วน และร้อยละ','Interactive')},
+ 'lesson-3':{t:'บทเรียนที่ 3',s:lessonSlides('Individual objectives · บทเรียนที่ 3','กราฟและฟังก์ชันเชิงเส้น','Interactive')},
+ 'lesson-4':{t:'บทเรียนที่ 4',s:lessonSlides('Individual objectives · บทเรียนที่ 4','สถิติ (1)','Interactive (เกม)')},
+ 'process-1':{t:'5.1 ขั้นตอนการดำเนินโครงงาน',s:[['8 ขั้นตอน',S('Step by Step Analytical Process · 5.1','ขั้นตอนการดำเนินโครงงาน',`<div class="body steps">${['ศึกษาและวิเคราะห์ปัญหา','ศึกษาหลักสูตรและเนื้อหา','ออกแบบกิจกรรมการเรียนรู้','ออกแบบระบบเว็บไซต์','พัฒนากลไกทางคณิตศาสตร์','พัฒนาเว็บไซต์','ทดสอบและปรับปรุง','ประเมินผลและสรุปผล'].map((s,i)=>`<div><span class="n">${i+1}</span>${s}</div>`).join('')}</div>`)]]},
+ 'process-2':{t:'5.2 วิธีทางคณิตศาสตร์',s:[['วิธีทางคณิตศาสตร์',S('Step by Step Analytical Process · 5.2','วิธีทางคณิตศาสตร์ที่นำมาใช้ในเว็บไซต์',`<div class="body">${ph('ใส่ภาพหน้าจอ / คำอธิบายวิธีทางคณิตศาสตร์')}</div>`)]]},
+ 'process-3':{t:'5.3 เครื่องมือและซอฟต์แวร์',s:[['เครื่องมือ',S('Step by Step Analytical Process · 5.3','เครื่องมือและซอฟต์แวร์ที่ใช้',`<div class="body tools">${['Figma','VS Code','HTML, CSS, JavaScript','React','Database','GitHub'].map(t=>`<span>${t}</span>`).join('')}<span class="opt">GeoGebra (ทางเลือก)</span></div>`)]]},
+ outcomes:{t:'Expected Outcomes',s:[['ผลลัพธ์',S('Preliminary Expected Mathematical Outcomes','ผลลัพธ์ทางคณิตศาสตร์ที่คาดหวัง',`<div class="body two">${ph('ใส่ภาพ')}<div class="stk">${[1,2,3].map(i=>`<div class="bx"><span class="n">${i}</span>ผลลัพธ์ข้อที่ ${i}${ln}</div>`).join('')}</div></div>`)]]},
+ thanks:{t:'Thank You',s:[['Thank You','<div class="end"><div><b>Thank You.</b><div style="font:700 1.6cqw var(--d);color:#656d7f">Maths New Gen · MAE 66-411</div></div></div>']]}
+};
+const contents = [
+ ['Member', ['member']],
+ ['Background and Significance', ['background']],
+ ['Base Line and Fundamental Theories', ['baseline']],
+ ['Knowledge Integration', ['integration']],
+ ['Individual Objectives', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4']],
+ ['Mathematical Problem-Solving Procedures', ['process-1', 'process-2', 'process-3']],
+ ['Preliminary Expected Mathematical Outcomes', ['outcomes']]
+];
+const menuCard = (id, label, badge = '', section = '') =>
+ `<a class="card" href="#${id}"${section === '' ? '' : ` data-section="${section}"`}>${badge ? `<small>${badge}</small>` : ''}<b>${label}</b></a>`;
+const menuHeading = (id, label, section) =>
+ `<h2 class="menu-heading"><a class="card sec" href="#${id}" data-section="${section}" lang="en"><b>${label}</b></a></h2>`;
+$('cards').innerHTML = `
+ <div class="row4">
+  ${menuCard('member', 'Member', '', 0)}
+  ${menuCard('background', contents[1][0], '', 1)}
+  ${menuCard('baseline', contents[2][0], '', 2)}
+  ${menuCard('integration', contents[3][0], '', 3)}
+ </div>
+ ${menuHeading('lesson-1', '01 · Individual Objectives', 4)}
+ <div class="row4">
+  ${menuCard('lesson-1', 'สมการเชิงเส้น<br>ตัวแปรเดียว', 'บทที่ 1')}
+  ${menuCard('lesson-2', 'อัตราส่วน สัดส่วน<br>และร้อยละ', 'บทที่ 2')}
+  ${menuCard('lesson-3', 'กราฟและ<br>ฟังก์ชันเชิงเส้น', 'บทที่ 3')}
+  ${menuCard('lesson-4', 'สถิติ (1)', 'บทที่ 4')}
+ </div>
+ ${menuHeading('process-1', '02 · Analytical Process', 5)}
+ ${menuCard('process-1', 'Step by step')}
+ ${menuCard('process-2', 'Mathematical Methods Applied in the Website')}
+ ${menuCard('process-3', 'Tools and Software Used')}
+ ${menuHeading('outcomes', '03 · Outcomes', 6)}
+ <div class="outcomes-card">
+  ${menuCard('outcomes', contents[6][0], '', 6)}
+ </div>`;
+document.querySelectorAll('#cards .card').forEach((c,i)=>c.style.animationDelay=Math.min(i*.06,.9)+'s');
+$('agenda').innerHTML = contents.map(([title, [id]], i) =>
+ `<li><a href="#${id}" lang="en"><span>${String(i + 1).padStart(2, '0')}</span>${title}</a></li>`
+).join('');
+
+let cur=null,idx=0,toLast=false;
+const O=Object.keys(T);
+const go=(i,last)=>{if(i<0||i>=O.length)return;toLast=!!last;location.hash=O[i]};
+const draw=()=>{const t=T[cur],k=O.indexOf(cur),n=O[k+1],p=O[k-1];$('frame').innerHTML=t.s[idx][1];$('vt').textContent=t.t;
+ $('vp').textContent=`หัวข้อ ${k+1} / ${O.length} · สไลด์ ${idx+1} / ${t.s.length}`;
+ const endT=idx===t.s.length-1,startT=idx===0;
+ $('prev').disabled=startT&&!p;$('next').disabled=endT&&!n;
+ $('next').title=endT&&n?`ไปหัวข้อถัดไป: ${T[n].t}`:'สไลด์ถัดไป';$('prev').title=startT&&p?`กลับไปหัวข้อ: ${T[p].t}`:'สไลด์ก่อนหน้า';
+ $('thumbs').querySelectorAll('.thumb').forEach((b,i)=>{b.classList.toggle('on',i===idx);b.setAttribute('aria-current',i===idx)});
+ $('frame').querySelectorAll('.ph,.bx,.ppl>div,.steps>div,.tools span').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
+ const up=$('upnext');up.hidden=!n;if(n)up.innerHTML=`ต่อไป<br><b>${T[n].t} ›</b>`;up.classList.toggle('glow',endT)};
+const route=()=>{const h=location.hash.slice(1)||'cover';$('pop').hidden=true;$('mpop').hidden=true;
+ const isT=h in T,isM=h==='menu'||isT;$('menuView').hidden=!isM;$('coverView').hidden=isM;
+ $('viewer').hidden=!isT;document.body.style.overflow=isT?'hidden':'';
+ if(isT){if(cur!==h){cur=h;idx=toLast?T[h].s.length-1:0;
+  $('thumbs').innerHTML=T[h].s.map((s,i)=>`<button class="thumb" data-i="${i}">${i+1}. ${s[0]}</button>`).join('')+`<button class="thumb next-t" id="upnext"></button>`}
+  toLast=false;draw();$('back').focus({preventScroll:true})}
+ else{cur=null;scrollTo(0,0)}};
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(!b)return;if(b.id==='upnext'){go(O.indexOf(cur)+1)}else{idx=+b.dataset.i;draw()}});
+$('prev').onclick=()=>{if(!cur)return;if(idx>0){idx--;draw()}else go(O.indexOf(cur)-1,true)};
+$('next').onclick=()=>{if(!cur)return;if(idx<T[cur].s.length-1){idx++;draw()}else go(O.indexOf(cur)+1)};
+
+const pop=$('pop');let lastF=null;
+const openPop=(k,t,hint)=>{pop.querySelector('.pbox').classList.remove('member-pop');$('pk').textContent=k;$('pt').textContent=t;$('pi').textContent=hint||'พื้นที่สำหรับภาพ วิดีโอ หรือสื่อโต้ตอบ';lastF=document.activeElement;pop.hidden=false;$('pclose').focus()};
+const closePop=()=>{pop.hidden=true;lastF&&lastF.focus&&lastF.focus()};
+$('pclose').onclick=closePop;pop.addEventListener('click',e=>{if(e.target===pop)closePop()});
+const itemPop=(el,topic)=>{const head=el.querySelector('b');let t=(head?head.textContent:el.textContent).replace(/\s+/g,' ').trim();
+ if(el.matches('.ph'))t=el.innerHTML.split('<br>')[0].replace(/<[^>]+>/g,'').trim();
+ const portrait = el.querySelector('img.av');
+ const memberDetail = el.querySelector('.member-detail');
+ openPop(topic,t,memberDetail?.textContent || (el.matches('.ph') ? el.textContent.trim() : ''));
+ if (!portrait) return;
+ pop.querySelector('.pbox').classList.add('member-pop');
+ const area = $('pi');
+ area.innerHTML = '<div class="member-zoom-viewport" tabindex="0" aria-label="รูปสมาชิก"><div class="member-zoom-stage"></div></div><button type="button" class="member-zoom-toggle" aria-pressed="false">ซูม 2×</button>';
+ const viewport = area.firstElementChild;
+ const stage = viewport.firstElementChild;
+ const toggle = area.lastElementChild;
+ const fullPortrait = new Image();
+ fullPortrait.src = portrait.src;
+ fullPortrait.alt = t;
+ stage.append(fullPortrait);
+ toggle.onclick = () => {
+  const zoomed = stage.classList.toggle('is-zoomed');
+  toggle.setAttribute('aria-pressed', zoomed);
+  toggle.textContent = zoomed ? 'กลับขนาดพอดี' : 'ซูม 2×';
+  viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+ };
+ const detail = document.createElement('p');
+ detail.textContent = memberDetail.textContent;
+ area.append(detail);
+};
+$('frame').addEventListener('click',e=>{const el=e.target.closest('.ph,.bx,.ppl>div,.steps>div,.tools span');if(el)itemPop(el,T[cur].t)});
+$('frame').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[tabindex]')){e.preventDefault();e.target.click()}});
+
+let mslides = [], midx = 0, mlast = null;
+const ITEMS='.ph,.bx,.ppl>div,.steps>div,.tools span';
+const mdraw = () => {
+ const {id, html} = mslides[midx];
+ $('mframe').innerHTML = html;
+ $('mp').textContent = `สไลด์ ${midx + 1} / ${mslides.length}`;
+ $('mthumbs').innerHTML = mslides.map(({label}, i) =>
+  `<button class="thumb${i === midx ? ' on' : ''}" data-i="${i}">${i + 1}. ${label}</button>`
+ ).join('');
+ $('mprev').disabled = midx === 0;
+ $('mnext').disabled = midx === mslides.length - 1;
+ $('mopen').href = '#' + id;
+ $('mframe').querySelectorAll(ITEMS).forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
+};
+const mopen = link => {
+ const id = link.hash.slice(1);
+ const [title, ids] = contents[link.dataset.section] ?? [T[id].t, [id]];
+ mslides = ids.flatMap(id => T[id].s.map(([label, html]) => ({
+  id, html, label: ids.length > 1 && T[id].s.length > 1 ? T[id].t + ' · ' + label : label
+ })));
+ midx = 0;
+ mlast = document.activeElement;
+ $('mt').textContent = title;
+ $('mpop').hidden = false;
+ mdraw();
+ $('mclose').focus();
+};
+const mclose=()=>{$('mpop').hidden=true;mlast?.focus()};
+$('cards').addEventListener('click',e=>{const a=e.target.closest('a.card');if(!a)return;e.preventDefault();mopen(a)});
+$('mclose').onclick=mclose;$('mpop').addEventListener('click',e=>{if(e.target.id==='mpop')mclose()});
+$('mprev').onclick=()=>{if(midx>0){midx--;mdraw()}};
+$('mnext').onclick=()=>{if(midx<mslides.length-1){midx++;mdraw()}};
+$('mthumbs').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(b){midx=+b.dataset.i;mdraw()}});
+$('mframe').addEventListener('click',e=>{const el=e.target.closest(ITEMS);if(el)itemPop(el,T[mslides[midx].id].t)});
+$('mframe').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[tabindex]')){e.preventDefault();e.target.click()}});
+$('back').onclick=()=>{location.hash='menu'};
+$('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('viewer').requestFullscreen()}catch(e){$('fs').disabled=true;$('fs').textContent='ใช้เต็มจอไม่ได้'}};
+document.addEventListener('keydown',e=>{if(!pop.hidden){if(e.key==='Escape')closePop();return}if(!$('mpop').hidden){if(e.key==='Escape')mclose();else if(e.key==='ArrowRight')$('mnext').click();else if(e.key==='ArrowLeft')$('mprev').click();return}if(!cur)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='Escape'&&!document.fullscreenElement)location.hash='menu'});
+const coverPreview = $('coverPreview');
+let previewLink = null;
+let previewCloseTimer;
+const hideCoverPreview = () => {
+ clearTimeout(previewCloseTimer);
+ coverPreview.hidden = true;
+ previewLink = null;
+};
+const schedulePreviewClose = () => {
+ clearTimeout(previewCloseTimer);
+ previewCloseTimer = setTimeout(hideCoverPreview, 160);
+};
+const placeCoverPreview = () => {
+ if (!previewLink) return;
+ const anchor = previewLink.getBoundingClientRect();
+ const gap = 8;
+ const edge = 12;
+ const top = anchor.bottom + gap + coverPreview.offsetHeight <= innerHeight - edge
+  ? anchor.bottom + gap
+  : anchor.top - coverPreview.offsetHeight - gap;
+ coverPreview.style.top = Math.max(edge, top) + 'px';
+ coverPreview.style.left = Math.max(edge, Math.min(anchor.left, innerWidth - coverPreview.offsetWidth - edge)) + 'px';
+};
+const showCoverPreview = link => {
+ clearTimeout(previewCloseTimer);
+ previewLink = link;
+ const id = link.hash.slice(1);
+ if (id === 'cover') {
+  coverPreview.innerHTML = '<h2>หน้าปกโครงงาน</h2>' + $('coverView').querySelector('.title').innerText;
+ } else {
+  coverPreview.innerHTML = '<h2>' + T[id].t + '</h2><figure class="frame">' + T[id].s[0][1] + '</figure>';
+ }
+ coverPreview.hidden = false;
+ placeCoverPreview();
+};
+$('coverView').querySelectorAll('.brand, .agenda a').forEach(link => {
+ link.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse' || event.pointerType === 'pen') showCoverPreview(link);
+ });
+ link.addEventListener('pointerleave', schedulePreviewClose);
+ link.addEventListener('focus', () => {
+  if (link.matches(':focus-visible')) showCoverPreview(link);
+ });
+ link.addEventListener('blur', hideCoverPreview);
+ link.addEventListener('click', hideCoverPreview);
+});
+coverPreview.addEventListener('pointerenter', () => clearTimeout(previewCloseTimer));
+coverPreview.addEventListener('pointerleave', schedulePreviewClose);
+addEventListener('keydown', event => {
+ if (event.key === 'Escape') hideCoverPreview();
+});
+addEventListener('hashchange', hideCoverPreview);
+addEventListener('scroll', hideCoverPreview, {passive:true});
+addEventListener('resize', placeCoverPreview);
+const fitCover = () => {
+ const cover = $('coverView');
+ if (cover.hidden) return;
+ cover.style.zoom = '';
+ const availableHeight = document.documentElement.clientHeight;
+ const naturalHeight = cover.getBoundingClientRect().height;
+ if (naturalHeight > availableHeight + 1) {
+  cover.style.zoom = (availableHeight - 1) / naturalHeight;
+ }
+};
+addEventListener('hashchange', () => {
+ route();
+ fitCover();
+});
+addEventListener('resize', fitCover);
+route();
+fitCover();
+document.fonts.ready.then(fitCover);
+}
+</script>
+</body>
+</html>
