@@ -73,18 +73,27 @@ a.pill:hover,a.pill:focus-visible{border-color:rgba(127,227,255,.6);background:r
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(rgba(3,6,15,.6),rgba(3,6,15,.85)),radial-gradient(at 50% 40%,#0c1638,#03060f 70%);animation:rise .3s both}
 .viewer[hidden],.shell[hidden]{display:none}
-.vbar{min-height:70px;display:grid;grid-template-columns:minmax(120px,.6fr) minmax(0,1fr) minmax(120px,.6fr);align-items:center;gap:14px;padding:10px clamp(14px,3.5vw,52px);background:rgba(6,10,24,.88);border-bottom:1px solid var(--line)}
-.vbar h2{margin:0;text-align:center;font:800 18px var(--d)}.vbar p{margin:0;text-align:center;color:var(--muted);font-size:13px}
+.vbar{display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,4fr) minmax(96px,1fr);align-items:center;gap:8px;padding:4px clamp(8px,2vw,25px);background:rgba(6,10,24,.88);border-bottom:1px solid var(--line)}
+.vbar > div:not(.vact){display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:9px;line-height:1.15}
+.vbar h2{margin:0;text-align:center;font:800 14px/1.15 var(--d)}
+.vbar p{margin:0;text-align:center;color:var(--muted);font-size:11px;white-space:nowrap}
+.vbar .btn{min-height:30px;padding:3px 9px;font-size:11px;white-space:nowrap}
 .btn{min-height:44px;padding:8px 16px;border:1px solid rgba(127,227,255,.28);border-radius:999px;background:rgba(16,26,52,.85);color:#dfe6f7;font:700 13px var(--b)}
 .btn:hover:not(:disabled),.btn:focus-visible{background:rgba(127,227,255,.2);outline:2px solid rgba(127,227,255,.45)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .vbar .btn:first-child{justify-self:start}.vact{justify-self:end}
-.stage{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,2vw,24px);padding:clamp(12px,2.2vw,30px) clamp(12px,3vw,42px)}
-.nav{width:48px;height:48px;padding:0;font:800 22px var(--d)}
+.stage{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(4px,1vw,12px);padding:5px clamp(5px,1.3vw,16px);container-type:size}
+.stage .frame{width:min(100%,calc(100cqh * 16 / 9))}
+.nav{width:32px;height:32px;min-height:32px;padding:0;font:800 19px var(--d)}
 .frame{justify-self:center;width:min(100%,calc((100svh - 230px)*1.7778));aspect-ratio:16/9;overflow:hidden;border-radius:clamp(12px,2vw,24px);background:#fff;color:#1d2230;border:1px solid rgba(160,225,255,.55);box-shadow:0 0 0 4px rgba(127,227,255,.08),0 0 40px rgba(127,227,255,.35),0 0 120px rgba(90,150,255,.22),0 30px 80px rgba(0,0,0,.65);container-type:inline-size}
 .thumbs{display:flex;gap:10px;overflow-x:auto;padding:12px clamp(14px,3.5vw,52px);background:rgba(6,10,24,.9);border-top:1px solid var(--line);min-height:88px}
 .thumb{flex:0 0 112px;aspect-ratio:16/9;border:2px solid transparent;border-radius:10px;padding:6px;background:linear-gradient(145deg,#121c38,#0a1022);color:#cfeeff;font:800 10px/1.2 var(--d);display:grid;place-items:center;text-align:center}
 .thumb.next-t{flex-basis:150px;margin-left:auto;border-color:rgba(127,227,255,.35);background:linear-gradient(145deg,#1a2a56,#101a38);color:#9fb3d9;font-weight:700}.thumb.next-t b{color:var(--cyan);font-size:11px}.thumb.next-t.glow{border-color:var(--cyan);box-shadow:0 0 18px rgba(127,227,255,.45)}.thumb[hidden]{display:none}
+.viewer .thumbs{min-height:0;align-items:center;gap:6px;padding:4px clamp(8px,2vw,25px)}
+.viewer .thumb{flex:0 0 auto;min-height:29px;max-width:200px;aspect-ratio:auto;padding:3px 9px;border-width:1px;border-radius:7px;white-space:nowrap}
+.viewer .thumb.next-t{display:flex;gap:5px;min-width:0;max-width:min(48vw,260px)}
+.viewer .thumb.next-t b{overflow:hidden;text-overflow:ellipsis}
+.viewer .thumb.next-t[hidden]{display:none}
 .thumb.on{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(127,227,255,.25)}
 /* slide skeleton (inside frame, sized in cqw) */
 .sl{height:100%;padding:4.4cqw 5cqw;display:flex;flex-direction:column;font-size:1.5cqw}
@@ -92,35 +101,115 @@ a.pill:hover,a.pill:focus-visible{border-color:rgba(127,227,255,.6);background:r
 .sl h3{margin:.6cqw 0 2.4cqw;font:800 3.6cqw/1.1 var(--d);letter-spacing:-.03em}
 .sl .body{flex:1;min-height:0;display:grid;gap:2cqw}
 .two{grid-template-columns:1.25fr 1fr;align-items:stretch}
+.sl:has(.lesson-layout){padding:3.4cqw 4.5cqw 3.6cqw}
+.sl:has(.lesson-layout) h3{margin-bottom:1.8cqw}
+.sl .lesson-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2.3cqw}
+.lesson-media{min-height:0;margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;border:1px solid #ddd6ef;border-radius:1.5cqw;background:#f5f1ff}
+.lesson-video{display:block;width:100%;height:100%;min-height:0;object-fit:contain;background:#15122b}
+.lesson-media figcaption{display:grid;justify-items:center;text-align:center;gap:.16cqw;padding:.8cqw 1.15cqw;border-top:1px solid #ddd6ef;color:#35294f;font:700 1.65cqw/1.35 var(--b)}
+.lesson-media figcaption span{color:#5b4785;font-size:1.3cqw}
+.lesson-notes{min-height:0;display:grid;align-content:start;gap:1.1cqw;color:#29213c;font-size:1.58cqw;line-height:1.5}
+.lesson-notes section{padding:1cqw 1.25cqw;border:1px solid #e4def2;border-radius:1.2cqw;background:#faf8ff}
+.lesson-notes h4{margin:0 0 .28cqw;color:#51417d;font:800 1.68cqw/1.35 var(--b)}
+.lesson-notes p{margin:0}
+.lesson-notes .lesson-objectives{display:flex;flex-direction:column;gap:.65cqw;padding:1.25cqw 1.45cqw;border-color:#cdb8ed;background:#f0e8ff}
+.lesson-objectives h4{margin:0;font-size:2.3cqw}
+.lesson-objectives .lesson-outcome{padding-top:.65cqw;border-top:1px solid #d5c4ed;color:#392655;font-weight:700}
+.sl:has(.baseline-demo){padding:3.3cqw 4cqw}
+.sl:has(.baseline-demo) h3{margin-bottom:1.5cqw}
+.sl .baseline-demo{grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:2cqw;align-items:stretch}
+.baseline-demo-actions{display:grid;grid-template-rows:minmax(0,1fr) repeat(3,6.2cqw);gap:1.05cqw;min-height:0}
+.baseline-demo-logo-link{display:grid;place-items:center;min-height:0;width:min(100%,17cqw);justify-self:center;border-radius:1cqw}
+.baseline-demo-logo{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.baseline-demo-action{width:100%;display:grid;place-items:center;padding:.65cqw 1.15cqw;border:1px solid #d6cfee;border-radius:1.2cqw;background:#f8f6ff;color:#33275c;text-align:center;font:800 2.2cqw/1.2 var(--d);text-wrap:balance;cursor:pointer}
+.baseline-demo-action,.baseline-demo-viewport{transition:border-color .18s ease-out,box-shadow .18s ease-out,transform .18s ease-out}
+.baseline-demo-action:focus-visible,.baseline-demo-viewport:focus-within{border-color:#48b8de;box-shadow:0 0 1.3cqw rgba(52,171,228,.35)}
+@media(hover:hover){
+ .baseline-demo-action:hover,.baseline-demo-viewport:hover{border-color:#48b8de;box-shadow:0 0 1.3cqw rgba(52,171,228,.35)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .baseline-demo-action:hover{position:relative;z-index:1;transform:scale(1.025)}
+}
+.pbox.baseline-details .pimg{display:block;aspect-ratio:auto;border:0;background:none;padding:0;color:inherit;text-align:left}
+.baseline-details .pt,.baseline-details .pl{display:none}
+.baseline-description-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.baseline-description-list li{padding:clamp(12px,1.3vw,18px) clamp(14px,1.5vw,22px);font-size:clamp(15px,1.4vw,21px);border:1px solid #e3def3;border-radius:10px;background:#f8f6ff}
+.baseline-description-list strong{display:block;color:#43386f}
+.baseline-description-list p{margin:3px 0 0}
+.baseline-description-list .baseline-build-method{margin-top:7px}
+.baseline-build-method strong{display:inline}
+.baseline-demo-viewport{position:relative;min-height:0;overflow:hidden;border:1px solid #e3def3;border-radius:1.3cqw;background:#f7f6fc}
+.baseline-demo-viewport iframe{position:absolute;top:0;left:0;display:block;width:100%;height:100%;border:0;transform-origin:top left}
 .ph{border:.18cqw dashed #b9b3dc;border-radius:1.4cqw;background:repeating-linear-gradient(135deg,#f6f5ff 0 1cqw,#fbfaff 1cqw 2cqw);display:grid;place-items:center;text-align:center;color:#7a7396;font-size:1.4cqw;padding:1cqw}
 .bx{border:.15cqw solid #e3e0f3;border-radius:1.2cqw;padding:1.4cqw 1.6cqw;background:#fbfbff}
 .bx b{display:block;font:800 1.6cqw var(--d);margin-bottom:.6cqw}
 .ln{height:1cqw;border-radius:1cqw;background:#ecebf6;margin-top:.7cqw}.ln.s{width:60%}
+@property --background-orbit-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
+.background-orbit{position:relative;align-self:center;justify-self:center;width:min(100%,41cqw);aspect-ratio:1;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;animation:background-orbit 19.5s ease-in-out infinite}
+.background-orbit::before{content:"";position:absolute;inset:15%;border:.12cqw solid #e0daf4;border-radius:50%}
+.background-orbit .orbit-photo{grid-area:1/1;width:36%;aspect-ratio:1;display:grid;place-items:center;padding:.36cqw;background:#b4a0d8;clip-path:url(#rounded-photo-hexagon);--photo-angle:calc(var(--orbit-start) + var(--background-orbit-angle));transform:rotate(var(--photo-angle)) translateX(101%) rotate(calc(-1 * var(--photo-angle)))}
+.background-orbit .orbit-photo img{display:block;width:100%;height:100%;object-fit:cover;clip-path:url(#rounded-photo-hexagon)}
+.background-orbit .orbit-sticker{grid-area:1/1;width:27%;aspect-ratio:1;object-fit:contain;z-index:1}
+@keyframes background-orbit{
+ 0%{--background-orbit-angle:0deg}
+ 5.33%,16.666667%{--background-orbit-angle:60deg}
+ 22%,33.333333%{--background-orbit-angle:120deg}
+ 38.67%,50%{--background-orbit-angle:180deg}
+ 55.33%,66.666667%{--background-orbit-angle:240deg}
+ 72%,83.333333%{--background-orbit-angle:300deg}
+ 88.67%,100%{--background-orbit-angle:360deg}
+}
+.question{display:flex;align-items:center;line-height:1.35;transition:transform .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out}
+@media(hover:hover){
+ .question:hover{position:relative;z-index:1;transform:scale(1.025);border-color:#48b8de;box-shadow:0 0 1.3cqw rgba(52,171,228,.35)}
+}
+@media(prefers-reduced-motion:reduce){.question:hover{transform:none}}
+.question .n{flex-shrink:0;width:3.1cqw;height:3.1cqw;font-size:1.55cqw}
+.question b{margin:0;font-size:2.18cqw}
+.question-heading{font:800 2.25cqw/1.25 var(--d)}
 .stk{display:grid;gap:1.4cqw;align-content:start}
 .n{display:inline-grid;place-items:center;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#1d2230;color:#fff;font:800 1.2cqw var(--d);margin-right:1cqw;vertical-align:middle}
 .ppl{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;text-align:center}
 .ppl .portrait{position:relative;height:25cqw;overflow:hidden;border-radius:1.4cqw;border:1px solid #dedaf1;background:#f6f5ff;margin-bottom:.9cqw}
 .ppl .av{position:absolute;height:var(--portrait-height);width:auto;max-width:none;left:50%;top:var(--portrait-top);transform:translateX(var(--portrait-center))}
-.pbox.member-pop .pimg{display:block;aspect-ratio:auto;padding:12px}
-.member-pop .pt,.member-pop .pl{display:none}
-.member-zoom-viewport{height:min(50svh,460px);overflow:auto}
-.member-zoom-stage{display:grid;place-items:center;width:100%;height:100%}
-.member-zoom-stage.is-zoomed{width:200%;height:200%}
-#pi .member-zoom-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain}
-.member-zoom-toggle{margin-top:10px;padding:8px 14px;border:1px solid #cfc8e7;border-radius:8px;background:#fff;color:#312854;font:700 14px var(--b)}
 .ppl .adv .portrait{border-color:#ceabfa;background:#f3edff}
 .ppl b{display:block;font-size:1.43cqw;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
-.ppl .member-detail{display:block;margin-top:.4cqw;color:#625984;font-size:clamp(6px,1.35cqw,18px)}
+.ppl .member-detail{display:block;margin-top:.4cqw;color:#625984;font-size:clamp(7px,1.65cqw,22px)}
 
-.g3{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.sl .course-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1.2cqw}
+.course-card{--course-tint:#f7f4ff;--course-border:#ddd3f1;--course-chip:#ece5fa;--course-accent:#514583;display:grid;grid-template-rows:3.1cqw minmax(0,1fr);justify-items:center;align-items:start;gap:.45cqw;padding:1.05cqw 1.2cqw;border:1px solid var(--course-border);border-radius:1.3cqw;background:var(--course-tint);color:#27213f;text-align:center;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.course-card--mae{--course-tint:#fff2f8;--course-border:#efc5da;--course-chip:#f9deec;--course-accent:#862e5f;color:#47213a}
+.course-card[aria-expanded="true"],.course-card:focus-visible{border-color:#48b8de;box-shadow:0 0 1.3cqw rgba(52,171,228,.35)}
+.course-card strong{align-self:start;font:800 1.82cqw/1.22 var(--d);text-wrap:balance}
+.course-code{padding:.3cqw .65cqw;border-radius:999px;background:var(--course-chip);color:var(--course-accent);font:800 2.04cqw/1.1 var(--d)}
+#memberPreview{position:fixed;inset:0;margin:auto;width:max-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:visible;padding:0;border:0;background:transparent;pointer-events:none}
+#memberPreview::backdrop{background:rgba(3,6,15,.3);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);pointer-events:none}
+#memberPreviewImage{display:block;width:auto;height:auto;max-width:min(74vw,1040px);max-height:72dvh;object-fit:contain;border:1px solid #a7ddf3;border-radius:clamp(16px,2vw,28px);background:#fff;box-shadow:0 0 24px rgba(99,210,244,.35),0 16px 46px rgba(3,6,15,.55)}
+.member-preview-profile{position:absolute;bottom:0;left:-12%;width:28%;height:82%;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:5px;margin:0}
+.member-preview-portrait-frame{width:100%;min-height:0}
+.member-preview--waist .member-preview-profile{left:-17%;width:46%;height:auto;gap:0}
+.member-preview--waist .member-preview-portrait-frame{position:relative;aspect-ratio:1.04;overflow:hidden}
+.member-preview--waist #memberPreviewPortrait{position:absolute;top:0;left:-19%;height:auto;object-fit:initial}
+#memberPreviewPortrait{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 2px #fff) drop-shadow(0 7px 12px #17132e96)}
+.member-preview-profile figcaption{max-width:100%;padding:clamp(4px,.65vw,10px) clamp(6px,1vw,15px);border:1px solid #dcd4f0;border-radius:12px;background:#fff;color:#252139;text-align:center;box-shadow:0 6px 22px #17132e44;font:800 clamp(10px,1.4vw,21px)/1.25 var(--d)}
+#memberPreviewCode{display:block;margin-top:3px;color:#5d518e;font:700 clamp(9px,1.1vw,17px)/1.2 var(--b)}
+#courseDetails{position:fixed;inset:auto;margin:0;width:min(610px,calc(100vw - 24px));max-height:min(62dvh,calc(100dvh - 24px));overflow:auto;padding:clamp(14px,1.55vw,23px);border:1px solid #68cce9;border-radius:14px;background:#fff;color:#26213c;box-shadow:0 0 20px #50bee85c,0 12px 36px #0a0d2345}
+#courseDetails h4{margin:0 0 8px;color:#514583;font:800 clamp(17px,1.5vw,23px)/1.35 var(--b)}
+#courseDetails p{margin:0;font-size:clamp(15px,1.35vw,20px);line-height:1.65}
 .steps{grid-template-columns:1fr 1fr;align-content:start;gap:1.2cqw 3cqw}
 .steps div{display:flex;align-items:center;border-bottom:.12cqw solid #ecebf6;padding-bottom:1cqw}
 .tools{display:flex;flex-wrap:wrap;gap:1.2cqw;align-content:start}.tools span{border:.15cqw solid #1d2230;border-radius:5cqw;padding:.8cqw 2cqw;font-weight:500}.tools .opt{border-style:dashed;color:#7a7396}
 .end{display:grid;place-items:center;text-align:center;height:100%;background:radial-gradient(at 50% 120%,#e8f6ff,#fff 60%)}
 .end b{font:800 9cqw var(--d);letter-spacing:-.05em;background:linear-gradient(90deg,#5d518e,#1f9bb0);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-.frame .ph,.frame .bx,.frame .ppl>div,.frame .steps>div,.frame .tools span{cursor:pointer;transition:transform .18s,box-shadow .18s}
-.frame .ph:hover,.frame .bx:hover,.frame .ppl>div:hover,.frame .steps>div:hover,.frame .tools span:hover{transform:translateY(-.3cqw);box-shadow:0 .6cqw 2cqw rgba(93,81,142,.22)}
+.frame [role="button"]{cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.frame [role="button"]:focus-visible{outline:2px solid #48b8de;outline-offset:2px;box-shadow:0 0 1.3cqw rgba(52,171,228,.35)}
+@media(hover:hover){
+ .frame [role="button"]:hover{border-color:#48b8de;box-shadow:0 0 0 1px #48b8de,0 0 1.3cqw rgba(52,171,228,.35)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .frame [role="button"]:hover{transform:translateY(-.3cqw)}
+}
 
 .mpop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(3,6,15,.66);backdrop-filter:blur(8px);animation:rise .25s both}
 .mpop[hidden]{display:none}
@@ -136,9 +225,9 @@ a.pill:hover,a.pill:focus-visible{border-color:rgba(127,227,255,.6);background:r
 .mopen{margin-left:auto;text-decoration:none;display:inline-grid;place-items:center;color:#03060f;background:#fff;border-color:#fff}
 .pop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(3,6,15,.62);backdrop-filter:blur(6px);animation:rise .22s both}
 .pop[hidden]{display:none}
-.pbox{position:relative;width:min(760px,100%);max-height:calc(100svh - 40px);overflow:auto;background:#fff;color:#1d2230;border-radius:22px;padding:clamp(20px,3vw,34px);border:1px solid rgba(160,225,255,.6);box-shadow:0 0 0 4px rgba(127,227,255,.1),0 0 50px rgba(127,227,255,.35),0 30px 80px rgba(0,0,0,.6)}
+.pbox{position:relative;width:min(1120px,82vw,100%);max-height:min(84svh,calc(100svh - 40px));overflow:auto;background:#fff;color:#1d2230;border-radius:22px;padding:clamp(20px,3vw,34px);border:1px solid rgba(160,225,255,.6);box-shadow:0 0 0 4px rgba(127,227,255,.1),0 0 50px rgba(127,227,255,.35),0 30px 80px rgba(0,0,0,.6)}
 .pbox .k{color:#5d518e;font:800 12px var(--d);letter-spacing:.12em;text-transform:uppercase}
-.pbox h3{margin:6px 48px 18px 0;font:800 clamp(24px,3vw,32px)/1.15 var(--d);letter-spacing:-.02em}
+.pbox h3{margin:6px 48px 18px 0;font:800 clamp(24px,3vw,40px)/1.15 var(--d);letter-spacing:-.02em}
 .pbox .pimg{aspect-ratio:16/9;border:2px dashed #b9b3dc;border-radius:14px;background:repeating-linear-gradient(135deg,#f6f5ff 0 12px,#fbfaff 12px 24px);display:grid;place-items:center;color:#7a7396;text-align:center;padding:12px}
 .pbox .pl{height:12px;border-radius:6px;background:#ecebf6;margin-top:10px}.pbox .pl.s{width:55%}
 .pbox .pt{margin:18px 0 4px;font:800 16px var(--d)}
@@ -147,9 +236,11 @@ a.pill:hover,a.pill:focus-visible{border-color:rgba(127,227,255,.6);background:r
 a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 @media(max-width:980px){.cover{grid-template-columns:1fr}.globe{max-width:340px;order:-1}.grid,.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.grid,.row4,.agenda{grid-template-columns:minmax(0,1fr)}
-.vbar{grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px}.vact .btn{padding:8px 10px}
-.stage{grid-template-columns:1fr;padding:12px 10px 70px;position:relative;align-items:start}.frame{width:100%}
-.nav{position:absolute;bottom:12px;width:calc(50% - 16px)}.nav.p{left:10px}.nav.x{right:10px}.thumb{flex-basis:90px}}
+.pbox{width:100%}
+.vbar{grid-template-columns:auto minmax(0,1fr) auto;padding-inline:6px;gap:5px}
+.vbar h2{font-size:12px}.vbar p{font-size:10px}.vbar .btn{padding-inline:6px}
+.stage .nav{width:24px}
+.thumb{flex-basis:90px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #coverView .title{font-size:clamp(36px,5.8vw,86px);line-height:1.05}
 #coverView .project-th{margin-top:16px;color:var(--cyan);font:700 clamp(19px,2.15vw,32px)/1.5 var(--b);letter-spacing:0}
@@ -163,6 +254,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 #coverView .agenda a{padding-block:clamp(4px,1svh,10px);gap:clamp(6px,1vw,16px);font-size:clamp(12px,2svh,16px);line-height:1.4}
 #coverView .go{margin-top:clamp(10px,2.4svh,28px);gap:10px}
 #coverView .globe{width:min(100%,560px,72svh)}
+#coverView .presenter-credit{margin:0 0 6px;color:var(--muted);font-size:clamp(11px,1.2vw,14px);line-height:1.4;white-space:nowrap;overflow-x:auto}
 #coverView .foot{padding-top:clamp(6px,1.2svh,14px);gap:6px 20px}
 @media(max-width:980px){
  #coverView .cover{gap:10px}
@@ -176,24 +268,36 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 }
 .cover-preview h2{font-size:16px;margin:0 0 10px}
 .cover-preview .frame{width:100%;margin:0;box-shadow:none}
+.cover-preview-demo-logo{display:block;width:92px;height:92px;object-fit:contain;margin-inline:auto}
 #cards .menu-heading{grid-column:1/-1;margin:0}
 #cards .outcomes-card{grid-column:1/-1;justify-self:center;width:min(100%,480px)}
 #cards .card:not(.sec) b{font-size:clamp(1rem,1.6vw,1.35rem);line-height:1.28;letter-spacing:-.02em;overflow-wrap:anywhere}
 #cards .card:has(small){padding-block:32px 16px}
+.pbox,.mbox,.cover-preview{transition:border-color .18s,box-shadow .18s}
+@media(hover:hover){
+ .pbox:hover,.mbox:hover,.cover-preview:hover{border-color:#63d2f4;box-shadow:0 0 0 2px rgba(99,210,244,.28),0 0 26px rgba(99,210,244,.46),0 18px 55px rgba(3,6,15,.55)}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <clipPath id="rounded-photo-hexagon" clipPathUnits="objectBoundingBox">
+   <path d="M .285 .04 H .715 Q .75 .04 .768 .073 L .982 .467 Q 1 .5 .982 .533 L .768 .927 Q .75 .96 .715 .96 H .285 Q .25 .96 .232 .927 L .018 .533 Q 0 .5 .018 .467 L .232 .073 Q .25 .04 .285 .04 Z"/>
+  </clipPath>
+ </defs>
+</svg>
 <div class="sky" aria-hidden="true"></div><div class="stars far" aria-hidden="true"></div><div class="stars" aria-hidden="true"></div>
 
 <div class="shell" id="coverView">
 <header class="top"><a class="brand" href="#cover"><img class="mark" src="img/logo.png" alt="โลโก้ Maths New Gen"><span><b>Maths New Gen</b><small>Interactive maths for M.1–M.3</small></span></a>
-<span class="pill">MAE 66-411 · Project for Teacher</span></header>
+<span class="pill">MAE66-411 · Project for Teacher</span></header>
 <main class="cover">
 <div>
 <h1 class="title"><span>Maths New Gen</span><span class="project-th">: นวัตกรรมการเรียนรู้คณิตศาสตร์เชิงโต้ตอบสำหรับนักเรียนระดับมัธยมศึกษาตอนต้น</span></h1>
 <p class="lead project-en" lang="en">Maths New Gen : An Interactive Mathematics Learning Innovation for Lower Secondary Students</p>
 <ol class="agenda" id="agenda"></ol>
-<div class="go"><a class="start" href="#menu">เริ่ม</a><span>นำเสนอโดย นักศึกษาชั้นปีที่ 4 มหาวิทยาลัยวลัยลักษณ์ · อาจารย์ที่ปรึกษา</span></div>
+<div class="go"><a class="start" href="#menu">เริ่ม</a></div>
 </div>
 <svg class="globe" viewBox="0 0 500 500" role="img" aria-label="โลโก้ Maths New Gen บนลูกโลกนีออนและสัญลักษณ์คณิตศาสตร์">
 <defs>
@@ -212,7 +316,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 </g>
 </svg>
 </main>
-<footer class="foot"><span>© 2026 Maths New Gen · MAE 66-411</span><span>Project for Teacher</span></footer>
+<p class="presenter-credit">นำเสนอโดย นักศึกษาชั้นปีที่ 4 สาขาวิชาด้านการสอนคณิตศาสตร์ สำนักวิชาวิทยาศาสตร์ มหาวิทยาลัยวลัยลักษณ์ ภาคเรียนที่ 2 ปีการศึกษา 2569</p>
+<footer class="foot"><span>© 2026 Maths New Gen · MAE66-411</span><span>Project for Teacher</span></footer>
 </div>
 
 <aside class="cover-preview" id="coverPreview" aria-hidden="true" hidden></aside>
@@ -220,10 +325,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 <header class="top"><a class="brand" href="#cover"><img class="mark" src="img/logo.png" alt="โลโก้ Maths New Gen"><span><b>Maths New Gen</b><small>Interactive maths for M.1–M.3</small></span></a>
 <div style="display:flex;gap:10px"><a class="pill" href="#cover" lang="en">‹ Cover</a><span class="pill"><span class="num">02</span>Contents</span></div></header>
 <main>
-<section class="intro"><p class="eyebrow">Maths New Gen · MAE 66-411 Project for Teacher</p><h1 lang="en">Maths New Gen : An Interactive Mathematics Learning Innovation for Lower Secondary Students</h1><a class="start" href="#member" style="margin-top:22px">▶ Order of Presentation</a></section>
+<section class="intro"><p class="eyebrow">Maths New Gen · MAE66-411 Project for Teacher</p><h1 lang="en">Maths New Gen : An Interactive Mathematics Learning Innovation for Lower Secondary Students</h1><a class="start" href="#member" style="margin-top:22px">▶ Order of Presentation</a></section>
 <section class="grid" id="cards" aria-label="สารบัญ"></section>
 </main>
-<footer class="foot m"><span>Maths New Gen · Interactive Mathematics Learning Innovation</span><span>MAE 66-411 Project for Teacher</span></footer>
+<footer class="foot m"><span>Maths New Gen · Interactive Mathematics Learning Innovation</span><span>MAE66-411 Project for Teacher</span></footer>
 </div>
 
 <section class="viewer" id="viewer" hidden aria-label="ตัวดูเนื้อหา">
@@ -237,14 +342,56 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 <figure class="frame" id="mframe" style="margin:0"></figure>
 <div class="mrow"><button class="btn" id="mprev" aria-label="สไลด์ก่อนหน้า">‹</button><nav class="thumbs" id="mthumbs" aria-label="เลือกสไลด์"></nav><button class="btn" id="mnext" aria-label="สไลด์ถัดไป">›</button><a class="btn mopen" id="mopen" href="#">เปิดนำเสนอเต็มจอ ›</a></div></div></div>
 <div class="pop" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pbox"><button class="pclose" id="pclose" aria-label="ปิดหน้าต่าง">×</button><div class="k" id="pk"></div><h3 id="pt"></h3><div class="pimg" id="pi">พื้นที่สำหรับภาพ วิดีโอ หรือสื่อโต้ตอบ</div><div class="pt">รายละเอียด</div><div class="pl"></div><div class="pl"></div><div class="pl s"></div></div></div>
+<div popover="manual" id="memberPreview">
+ <img id="memberPreviewImage" alt="">
+ <figure class="member-preview-profile"><div class="member-preview-portrait-frame"><img id="memberPreviewPortrait" alt=""></div><figcaption><strong id="memberPreviewName" lang="en"></strong><span id="memberPreviewCode"></span></figcaption></figure>
+</div>
+<aside popover="manual" id="courseDetails" aria-labelledby="courseDetailsTitle"><h4 id="courseDetailsTitle"></h4><p id="courseDescription"></p></aside>
 <script>
 {
 const $=id=>document.getElementById(id);
 const ph=t=>`<div class="ph">${t}</div>`, ln='<div class="ln"></div><div class="ln s"></div>';
 const S=(k,h,body)=>`<div class="sl"><div class="k">${k}</div><h3>${h}</h3>${body}</div>`;
-const lessonSlides=(k,h,inter)=>[
- ['ภาพรวม',S(k,h,`<div class="body two">${ph('ภาพปกบทเรียน')}<div class="stk"><div class="bx"><b>จุดประสงค์</b>${ln}</div><div class="bx"><b>เนื้อหาหลัก</b>${ln}</div></div></div>`)],
- ['Interactive',S(k,h,`<div class="body two">${ph(inter+'<br>พื้นที่สำหรับสื่อโต้ตอบ')}<div class="stk"><div class="bx"><b>ปัญหา</b>${ln}</div><div class="bx"><b>แก้อย่างไร</b>${ln}</div></div></div>`)]];
+const lessonContent = [
+ {
+  problem: 'ไม่เข้าใจตัวแปร ตีความโจทย์ยาก และไม่เห็นหลักการรักษาสมดุลของสมการ',
+  medium: 'ตาชั่งสมดุลจำลอง',
+  outcome: 'ฝึกอธิบายหลักสมดุล แก้สมการและโจทย์ปัญหา และปรับวิธีแก้เมื่อพบข้อผิดพลาดผ่านตาชั่งสมดุลจำลอง'
+ },
+ {
+  problem: 'เข้าใจแนวคิดพื้นฐานคลาดเคลื่อน ตีความโจทย์และเชื่อมโยงความสัมพันธ์ผิด ทำให้คำนวณคลาดเคลื่อน',
+  medium: 'กิจกรรมสำรวจอัตราส่วน สัดส่วน และร้อยละ',
+  outcome: 'ฝึกตีความโจทย์ เชื่อมโยงความสัมพันธ์ระหว่างอัตราส่วน สัดส่วน และร้อยละ และคำนวณแก้โจทย์ปัญหาได้อย่างถูกต้อง'
+ },
+ {
+  problem: 'อ่านพิกัดลบผิด เขียนกราฟจากสมการไม่ถูก และไม่เห็นความเชื่อมโยงกับตาราง',
+  medium: 'กิจกรรมสำรวจสมการ ตาราง และกราฟ',
+  outcome: 'ฝึกเชื่อมโยงสมการ ตาราง และกราฟ เขียนกราฟความสัมพันธ์เชิงเส้น และอธิบายการเปลี่ยนแปลงของกราฟเมื่อค่า a และ b ในสมการ y = ax + b เปลี่ยน'
+ },
+ {
+  problem: 'อ่านหมวดหมู่ หน่วย หรือมาตราส่วนคลาดเคลื่อน ทำให้เปรียบเทียบข้อมูลหรือหาผลต่างผิด',
+  medium: 'กิจกรรมตอบคำถามจากแผนภูมิบน Maths New Gen',
+  outcome: 'ฝึกอ่าน เปรียบเทียบ และแปลความหมายข้อมูลจากแผนภูมิผ่านกิจกรรมตอบคำถามบนเว็บไซต์'
+ }
+];
+const lessonSlide = (chapter, title) => {
+ const {problem, medium, outcome} = lessonContent[chapter - 1];
+ const purpose = `เพื่อพัฒนาบทเรียนออนไลน์แบบโต้ตอบ เรื่อง ${title} สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 1 ภาคเรียนที่ 2 โดยใช้สไลด์ HTML แบบโต้ตอบบนเว็บไซต์ Maths New Gen`;
+ return ['วัตถุประสงค์', S(`01 · Individual Objectives · บทที่ ${chapter}`, title, `
+  <div class="body lesson-layout">
+   <figure class="lesson-media">
+    <video class="lesson-video" src="video/lesson-${chapter}.mp4" aria-label="คลิปประกอบ ${title}" autoplay muted loop playsinline preload="metadata"></video>
+    <figcaption><span>ตัวอย่างสื่อเชิงโต้ตอบ</span>${medium}</figcaption>
+   </figure>
+   <div class="lesson-notes">
+    <section><h4>ปัญหาจากการศึกษางานวิจัยในชั้นเรียน</h4><p>${problem}</p></section>
+    <section class="lesson-objectives">
+     <h4>วัตถุประสงค์</h4><p>${purpose}</p>
+     <p class="lesson-outcome">เพื่อให้นักเรียนได้${outcome}</p>
+    </section>
+   </div>
+  </div>`)];
+};
 const members = [
  ['66115775', 'Pakawat Thiratantikul', 34, 1, 47],
  ['66125469', 'Goraput Janopat', 33, 1, 56],
@@ -252,26 +399,8 @@ const members = [
  ['66104621', 'Tanchanok Naksuwan', 59, 1, 70],
  ['66107731', 'Patcharapon Jitprapai', 30, -1.8, 50]
 ];
-const T={
- member:{t:'Member สมาชิกในกลุ่ม',s:[['สมาชิก',S('Member','สมาชิกในกลุ่ม',`<div class="body ppl">${members.map(([id, name, height, top, center]) => {
-  const isAdvisor = id === 'advisor-cutout';
-  return `<div class="${isAdvisor ? 'adv' : ''}"><div class="portrait" style="--portrait-height:${height}cqw;--portrait-top:${top}cqw;--portrait-center:-${center}%"><img class="av" src="img/${id}.png" alt=""></div><b lang="en">${name}</b><span class="member-detail">${isAdvisor ? 'อาจารย์ที่ปรึกษา' : id}</span></div>`;
- }).join('')}</div>`)]]},
- background:{t:'ความสำคัญและที่มา',s:[['ความสำคัญ',S('หัวข้อที่ 1','ความสำคัญและที่มา',`<div class="body two">${ph('ใส่ภาพประกอบ')}<div class="stk"><b style="font:800 1.7cqw var(--d)">คำถาม</b>${[1,2].map(i=>`<div class="bx"><span class="n">${i}</span>คำถามข้อที่ ${i}${ln}</div>`).join('')}</div></div>`)]]},
- baseline:{t:'Base Line',s:[['ตัวอย่างเว็บ',S('หัวข้อที่ 2','Base Line',`<div class="body two">${ph('ตัวอย่างหน้าเว็บ<br>ภาพหน้าจอเว็บไซต์')}<div class="stk"><div class="bx"><b>ฟังก์ชัน ☰</b>ฟังก์ชันที่ 1 · ฟังก์ชันที่ 2 · ฟังก์ชันที่ 3</div><div class="bx"><b>วิธีการสร้าง</b>Google Sheet${ln}</div></div></div>`)]]},
- integration:{t:'Integration',s:[['รายวิชา',S('หัวข้อที่ 3','Integration · รายวิชาที่บูรณาการ',`<div class="body g3">${Array.from({length:9},(_,i)=>`<div class="bx"><b>${i?'รหัสวิชา':'EDUM 121'}</b><span style="color:#7a7396">ชื่อวิชา</span></div>`).join('')}</div>`)]]},
- 'lesson-1':{t:'บทเรียนที่ 1',s:lessonSlides('Individual objectives · บทเรียนที่ 1','สมการเชิงเส้นตัวแปรเดียว','Interactive')},
- 'lesson-2':{t:'บทเรียนที่ 2',s:lessonSlides('Individual objectives · บทเรียนที่ 2','อัตราส่วน สัดส่วน และร้อยละ','Interactive')},
- 'lesson-3':{t:'บทเรียนที่ 3',s:lessonSlides('Individual objectives · บทเรียนที่ 3','กราฟและฟังก์ชันเชิงเส้น','Interactive')},
- 'lesson-4':{t:'บทเรียนที่ 4',s:lessonSlides('Individual objectives · บทเรียนที่ 4','สถิติ (1)','Interactive (เกม)')},
- 'process-1':{t:'5.1 ขั้นตอนการดำเนินโครงงาน',s:[['8 ขั้นตอน',S('Step by Step Analytical Process · 5.1','ขั้นตอนการดำเนินโครงงาน',`<div class="body steps">${['ศึกษาและวิเคราะห์ปัญหา','ศึกษาหลักสูตรและเนื้อหา','ออกแบบกิจกรรมการเรียนรู้','ออกแบบระบบเว็บไซต์','พัฒนากลไกทางคณิตศาสตร์','พัฒนาเว็บไซต์','ทดสอบและปรับปรุง','ประเมินผลและสรุปผล'].map((s,i)=>`<div><span class="n">${i+1}</span>${s}</div>`).join('')}</div>`)]]},
- 'process-2':{t:'5.2 วิธีทางคณิตศาสตร์',s:[['วิธีทางคณิตศาสตร์',S('Step by Step Analytical Process · 5.2','วิธีทางคณิตศาสตร์ที่นำมาใช้ในเว็บไซต์',`<div class="body">${ph('ใส่ภาพหน้าจอ / คำอธิบายวิธีทางคณิตศาสตร์')}</div>`)]]},
- 'process-3':{t:'5.3 เครื่องมือและซอฟต์แวร์',s:[['เครื่องมือ',S('Step by Step Analytical Process · 5.3','เครื่องมือและซอฟต์แวร์ที่ใช้',`<div class="body tools">${['Figma','VS Code','HTML, CSS, JavaScript','React','Database','GitHub'].map(t=>`<span>${t}</span>`).join('')}<span class="opt">GeoGebra (ทางเลือก)</span></div>`)]]},
- outcomes:{t:'Expected Outcomes',s:[['ผลลัพธ์',S('Preliminary Expected Mathematical Outcomes','ผลลัพธ์ทางคณิตศาสตร์ที่คาดหวัง',`<div class="body two">${ph('ใส่ภาพ')}<div class="stk">${[1,2,3].map(i=>`<div class="bx"><span class="n">${i}</span>ผลลัพธ์ข้อที่ ${i}${ln}</div>`).join('')}</div></div>`)]]},
- thanks:{t:'Thank You',s:[['Thank You','<div class="end"><div><b>Thank You.</b><div style="font:700 1.6cqw var(--d);color:#656d7f">Maths New Gen · MAE 66-411</div></div></div>']]}
-};
 const contents = [
- ['Member', ['member']],
+ ['Project Members', ['member']],
  ['Background and Significance', ['background']],
  ['Base Line and Fundamental Theories', ['baseline']],
  ['Knowledge Integration', ['integration']],
@@ -279,49 +408,263 @@ const contents = [
  ['Mathematical Problem-Solving Procedures', ['process-1', 'process-2', 'process-3']],
  ['Preliminary Expected Mathematical Outcomes', ['outcomes']]
 ];
+const topicTitles = {
+ ...Object.fromEntries(contents.filter(([, ids]) => ids.length === 1).map(([title, [id]]) => [id, title])),
+ 'lesson-1': 'สมการเชิงเส้นตัวแปรเดียว',
+ 'lesson-2': 'อัตราส่วน สัดส่วน และร้อยละ',
+ 'lesson-3': 'กราฟและความสัมพันธ์เชิงเส้น',
+ 'lesson-4': 'สถิติ (1)',
+ 'process-1': 'Step by step',
+ 'process-2': 'Mathematical Methods Applied in the Website',
+ 'process-3': 'Tools and Software Used',
+ thanks: 'Thank You'
+};
+const mathVerseUrl = 'https://script.google.com/macros/s/AKfycbxi8enr3cQ5PEKJq-q6RaprckTYPEBFCsvaOcmpP5UIgEcryRwapGYJSwELLeCF1Ee6/exec';
+const mathVerseTheories = [
+ ['Active Learning', 'ให้ผู้เรียนโต้ตอบกับสื่อ ทดลองผ่านสถานการณ์จำลอง และแก้ปัญหาด้วยตนเอง'],
+ ['5E Inquiry', 'กระตุ้นความสนใจ สำรวจด้วยสื่อจำลอง อธิบายแนวคิด ขยายความรู้ และประเมินด้วยแบบฝึกหัดหรือแบบทดสอบ'],
+ ['Immediate Feedback', 'แสดงผลถูก–ผิด คะแนน และเฉลยทันที ให้ผู้เรียนทบทวนและแก้ความเข้าใจคลาดเคลื่อน'],
+ ['Self-Paced &amp; Self-Regulated Learning', 'แสดงความก้าวหน้าและเงื่อนไขปลดล็อก เพื่อให้ผู้เรียนวางแผนและเรียนตามจังหวะของตนเอง']
+];
+const mathVerseFeatures = [
+ ['Smart Video Player &amp; Unlock Code', 'ควบคุมการข้ามช่วงสำคัญ และแทรกคำถามหรือเงื่อนไขก่อนปลดล็อกเนื้อหาถัดไป', 'จับเหตุการณ์ Time/Progress แล้วผูกกับสถานะบทเรียนและรหัสปลดล็อก'],
+ ['Progress Bar &amp; เงื่อนไขการเรียน', 'แสดงสัดส่วนงานที่เสร็จแบบเรียลไทม์ และปลดล็อกแบบฝึกหัดหรือแบบทดสอบเมื่อครบเกณฑ์', 'เก็บสถานะกิจกรรมเป็นค่าบูลีนหรือเปอร์เซ็นต์ แล้วคำนวณเพื่ออัปเดตแถบและปุ่ม'],
+ ['Digital Practice &amp; เฉลยรายข้อ', 'ตรวจคำตอบแบบเติมคำ แสดงคะแนนรวมและรายตอน พร้อมไฮไลต์ถูก–ผิดและเฉลยข้อที่ผิด', 'จับคู่ ID ช่องคำตอบกับเฉลย จัดรูปแบบข้อความก่อนเทียบ แล้วแสดงสรุปรายข้อ'],
+ ['Score Dashboard', 'รวมคะแนนก่อนเรียน แบบฝึกทักษะ หลังเรียน และคะแนนเก็บตามหมวด', 'ดึงคะแนนของผู้เรียนจากฐานข้อมูลหรือตารางคะแนน แล้วคำนวณสัดส่วนถ่วงน้ำหนัก'],
+ ['Interactive Simulations &amp; AR Game', 'ให้ปรับค่าตัวอย่างคณิตศาสตร์ได้ เกม AR ใช้กล้องและ MediaPipe ตรวจจับการเคลื่อนไหวมือ', 'ใช้ HTML/CSS/JS คำนวณตามอินพุตทันที และเชื่อมโมเดลท่าทางมือกับการควบคุมเกม'],
+ ['Admin &amp; Teacher Dashboard', 'ให้ครูกรองตามห้องเรียน ติดตามความก้าวหน้า และดูคะแนนรวมรายบุคคล', 'แยกสิทธิ์ครูและแอดมิน แล้วจัดกลุ่มข้อมูลผู้เรียนตามห้องในตารางสรุป']
+];
+const mathVerseBuildFlow = [
+ ['ออกแบบโครงสร้างข้อมูลและหน้าจอหลัก', 'กำหนดข้อมูลผู้ใช้ ห้องเรียน บทเรียน และคะแนน พร้อมจัดเมนูนำทาง'],
+ ['สร้างแกนการเรียนและการประเมินผล', 'ทำบทเรียน แบบฝึก และแบบทดสอบให้บันทึกผลและอัปเดตความก้าวหน้า'],
+ ['เพิ่มสื่อ Interactive และเกม AR', 'สร้างสื่อจำลองคณิตศาสตร์และเกมที่โต้ตอบผ่านกล้อง'],
+ ['เชื่อมแดชบอร์ดผู้เรียนและผู้สอน', 'ทำหน้าสรุปผลสำหรับนักเรียนและหน้าติดตามความก้าวหน้ากับคะแนนรวมสำหรับครู']
+];
+const baselineDemo = ['สาธิต MathVerse', S('Topic 2', topicTitles.baseline, `<div class="body baseline-demo" lang="en">
+  <div class="baseline-demo-viewport">
+   <iframe src="${mathVerseUrl}" title="MathVerse prototype" loading="lazy" allow="fullscreen"></iframe>
+  </div>
+  <div class="baseline-demo-actions">
+   <a class="baseline-demo-logo-link" href="${mathVerseUrl}" target="_blank" rel="noopener" aria-label="Open MathVerse in a new tab">
+    <img class="baseline-demo-logo" src="img/logomv.png" alt="MathVerse logo">
+   </a>
+   <button type="button" class="baseline-demo-action" data-baseline-detail="features" aria-haspopup="dialog">Features</button>
+   <button type="button" class="baseline-demo-action" data-baseline-detail="build" aria-haspopup="dialog">How It Was Built</button>
+   <button type="button" class="baseline-demo-action" data-baseline-detail="theories" aria-haspopup="dialog">Fundamental Theories</button>
+  </div>
+ </div>`)];
+const courses = [
+ ['EDU66-113', 'Psychology for Teachers', 'จิตวิทยาสำหรับครู', 'ศึกษาแนวคิดและทฤษฎีทางจิตวิทยาการเรียนรู้ จิตวิทยาการศึกษา จิตวิทยาวัยรุ่น การบริหารจัดการชั้นเรียน การให้คำปรึกษาและการแนะแนว เพื่อนำไปประยุกต์ใช้ในการส่งเสริมและพัฒนาผู้เรียนตามศักยภาพ'],
+ ['EDU66-211', 'Media and Technology for Education and Learning', 'สื่อและเทคโนโลยีเพื่อการศึกษาและการเรียนรู้', 'ศึกษาแนวคิดและทฤษฎีเกี่ยวกับสื่อและเทคโนโลยีทางการศึกษา การเลือกใช้และประเมินสื่อดิจิทัล การรู้เท่าทันสื่อ การเป็นพลเมืองดิจิทัล ตลอดจนการออกแบบ ผลิต และประเมินสื่อการเรียนรู้โดยคำนึงถึงคุณธรรม จริยธรรม และกฎหมายที่เกี่ยวข้อง'],
+ ['EDU66-212', 'Sciences of Learning Management', 'วิทยาการการจัดการเรียนรู้', 'ศึกษาแนวคิดและทฤษฎีการเรียนรู้ รูปแบบและระบบการสอน การบริหารจัดการชั้นเรียน การออกแบบการสอน และการเขียนแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ พร้อมฝึกปฏิบัติการจัดการเรียนรู้'],
+ ['EDU66-213', 'Educational and Learning Assessment and Evaluation', 'การวัดและประเมินทางการศึกษาและการเรียนรู้', 'ศึกษาแนวคิด หลักการ และเทคนิคการวัดและประเมินผลการเรียนรู้ การสร้างเครื่องมือและใช้สถิติเบื้องต้น รวมถึงการวิเคราะห์ผลการประเมินเพื่อนำไปพัฒนาผู้เรียนและปรับปรุงการจัดการเรียนรู้'],
+ ['EDU66-313', 'Learning Management of Professional Teachers', 'การจัดการเรียนรู้ของครูมืออาชีพ', 'ศึกษาหลักการและรูปแบบการจัดการเรียนรู้ของครูมืออาชีพ การบูรณาการความรู้และเทคโนโลยีในการสอน การออกแบบและสร้างนวัตกรรมการเรียนรู้ พร้อมฝึกปฏิบัติและสะท้อนผลเพื่อพัฒนาประสิทธิภาพการสอน'],
+ ['EDU66-314', 'Research and Innovative Learning Development', 'การวิจัยและการพัฒนานวัตกรรมการเรียนรู้', 'ศึกษาแนวคิด หลักการ และระเบียบวิธีวิจัยทางการศึกษา การออกแบบการวิจัย การพัฒนานวัตกรรมเพื่อส่งเสริมการเรียนรู้ การดำเนินการวิจัยเพื่อแก้ปัญหาและพัฒนาผู้เรียน ตลอดจนการวิเคราะห์ข้อมูล สรุปผล และเขียนรายงานวิจัย'],
+ ['MAE66-312', 'Mathematics for High School', 'คณิตศาสตร์ระดับมัธยมศึกษา', 'ศึกษาสาระและตัวชี้วัดคณิตศาสตร์ระดับมัธยมศึกษา ครอบคลุมจำนวน พีชคณิต การวัด เรขาคณิต คอมบินาทอริก แคลคูลัส สถิติ และความน่าจะเป็น เพื่อนำไปออกแบบการจัดการเรียนรู้และส่งเสริมทักษะกระบวนการทางคณิตศาสตร์'],
+ ['MAE66-363', 'Selected Topics in Mathematics for Teachers I', 'หัวข้อคัดสรรทางคณิตศาสตร์สำหรับครู 1', 'ศึกษาหัวข้อและองค์ความรู้ทางคณิตศาสตร์ที่ทันสมัยตามความสนใจของผู้เรียน รวมถึงเทคนิคทางคณิตศาสตร์ที่ต่อยอดจากความรู้ในระดับชั้นปีที่สอง'],
+ ['MAE66-367', 'Programming for Teachers', 'การโปรแกรมสำหรับครู', 'ศึกษาพื้นฐานการเขียนโปรแกรม การจัดการข้อมูล ตัวแปร นิพจน์ คำสั่งควบคุม และโครงสร้างโปรแกรม รวมถึงการออกแบบขั้นตอนการแก้ปัญหาด้วยผังงานและภาษา C เพื่อนำไปประยุกต์ใช้แก้ปัญหาทางคณิตศาสตร์และวิทยาศาสตร์']
+];
+const T={
+ member:{t:topicTitles.member,s:[['สมาชิก',S('สมาชิกในกลุ่ม',topicTitles.member,`<div class="body ppl">${members.map(([id, name, height, top, center]) => {
+  const isAdvisor = id === 'advisor-cutout';
+  return `<div class="${isAdvisor ? 'adv' : ''}"><div class="portrait" style="--portrait-height:${height}cqw;--portrait-top:${top}cqw;--portrait-center:-${center}%"><img class="av" src="img/${id}.png" data-detail-photo="img/member-extra-${id}.jpg" alt=""></div><b lang="en">${name}</b><span class="member-detail">${isAdvisor ? 'อาจารย์ที่ปรึกษา' : id}</span></div>`;
+ }).join('')}</div>`)]]},
+ background:{t:topicTitles.background,s:[['Questions',S('Topic 1',topicTitles.background,`
+  <div class="body two" lang="en">
+   <div class="background-orbit">
+    <img class="orbit-sticker" src="img/background-sticker.png" alt="Maths New Gen">
+    ${['ฟู', 'นาวี', 'ไนซ์', 'กี้', 'ภาพประกอบที่ 5', 'ภาพประกอบที่ 6'].map((name, i) => `<span class="orbit-photo" style="--orbit-start:${i * 60 - 90}deg"><img src="img/background-${i + 1}.jpg" alt="${name}" lang="th"></span>`).join('')}
+   </div>
+   <div class="stk">
+    <b class="question-heading">Questions</b>
+    ${['What’s happening in math class?', 'Why is it interactive learning?', 'Why is it Maths New Gen?'].map((question, i) => `
+     <div class="bx question"><span class="n">${i + 1}</span><b>${question}</b></div>
+    `).join('')}
+   </div>
+  </div>`)]]},
+ baseline:{t:topicTitles.baseline,s:[baselineDemo]},
+ integration:{t:topicTitles.integration,s:[['รายวิชา',S('Topic 3',topicTitles.integration,`
+  <div class="body course-grid">${courses.map(([code, english], i) => `
+   <button type="button" class="course-card${code.startsWith('MAE') ? ' course-card--mae' : ''}" data-course="${i}" aria-expanded="false" aria-controls="courseDetails">
+    <span class="course-code" lang="en">${code}</span>
+    <strong lang="en">${english}</strong>
+   </button>`
+  ).join('')}</div>`)]]},
+ 'lesson-1':{t:topicTitles['lesson-1'],s:[lessonSlide(1,topicTitles['lesson-1'])]},
+ 'lesson-2':{t:topicTitles['lesson-2'],s:[lessonSlide(2,topicTitles['lesson-2'])]},
+ 'lesson-3':{t:topicTitles['lesson-3'],s:[lessonSlide(3,topicTitles['lesson-3'])]},
+ 'lesson-4':{t:topicTitles['lesson-4'],s:[lessonSlide(4,topicTitles['lesson-4'])]},
+ 'process-1':{t:topicTitles['process-1'],s:[['8 ขั้นตอน',S('02 · Analytical Process',topicTitles['process-1'],`<div class="body steps">${['ศึกษาและวิเคราะห์ปัญหา','ศึกษาหลักสูตรและเนื้อหา','ออกแบบกิจกรรมการเรียนรู้','ออกแบบระบบเว็บไซต์','พัฒนากลไกทางคณิตศาสตร์','พัฒนาเว็บไซต์','ทดสอบและปรับปรุง','ประเมินผลและสรุปผล'].map((s,i)=>`<div><span class="n">${i+1}</span>${s}</div>`).join('')}</div>`)]]},
+ 'process-2':{t:topicTitles['process-2'],s:[['วิธีทางคณิตศาสตร์',S('02 · Analytical Process',topicTitles['process-2'],`<div class="body">${ph('ใส่ภาพหน้าจอ / คำอธิบายวิธีทางคณิตศาสตร์')}</div>`)]]},
+ 'process-3':{t:topicTitles['process-3'],s:[['เครื่องมือ',S('02 · Analytical Process',topicTitles['process-3'],`<div class="body tools">${['Figma','VS Code','HTML, CSS, JavaScript','React','Database','GitHub'].map(t=>`<span>${t}</span>`).join('')}<span class="opt">GeoGebra (ทางเลือก)</span></div>`)]]},
+ outcomes:{t:topicTitles.outcomes,s:[['ผลลัพธ์',S('03 · Outcomes',topicTitles.outcomes,`<div class="body two">${ph('ใส่ภาพ')}<div class="stk">${[1,2,3].map(i=>`<div class="bx"><span class="n">${i}</span>ผลลัพธ์ข้อที่ ${i}${ln}</div>`).join('')}</div></div>`)]]},
+ thanks:{t:topicTitles.thanks,s:[['Thank You','<div class="end"><div><b>Thank You.</b><div style="font:700 1.6cqw var(--d);color:#656d7f">Maths New Gen · MAE66-411</div></div></div>']]}
+};
 const menuCard = (id, label, badge = '', section = '') =>
  `<a class="card" href="#${id}"${section === '' ? '' : ` data-section="${section}"`}>${badge ? `<small>${badge}</small>` : ''}<b>${label}</b></a>`;
 const menuHeading = (id, label, section) =>
  `<h2 class="menu-heading"><a class="card sec" href="#${id}" data-section="${section}" lang="en"><b>${label}</b></a></h2>`;
 $('cards').innerHTML = `
  <div class="row4">
-  ${menuCard('member', 'Member', '', 0)}
-  ${menuCard('background', contents[1][0], '', 1)}
-  ${menuCard('baseline', contents[2][0], '', 2)}
-  ${menuCard('integration', contents[3][0], '', 3)}
+  ${menuCard('member', topicTitles['member'], '', 0)}
+  ${menuCard('background', topicTitles['background'], '', 1)}
+  ${menuCard('baseline', topicTitles['baseline'], '', 2)}
+  ${menuCard('integration', topicTitles['integration'], '', 3)}
  </div>
  ${menuHeading('lesson-1', '01 · Individual Objectives', 4)}
  <div class="row4">
-  ${menuCard('lesson-1', 'สมการเชิงเส้น<br>ตัวแปรเดียว', 'บทที่ 1')}
-  ${menuCard('lesson-2', 'อัตราส่วน สัดส่วน<br>และร้อยละ', 'บทที่ 2')}
-  ${menuCard('lesson-3', 'กราฟและ<br>ฟังก์ชันเชิงเส้น', 'บทที่ 3')}
-  ${menuCard('lesson-4', 'สถิติ (1)', 'บทที่ 4')}
+  ${menuCard('lesson-1', topicTitles['lesson-1'], 'บทที่ 1')}
+  ${menuCard('lesson-2', topicTitles['lesson-2'], 'บทที่ 2')}
+  ${menuCard('lesson-3', topicTitles['lesson-3'], 'บทที่ 3')}
+  ${menuCard('lesson-4', topicTitles['lesson-4'], 'บทที่ 4')}
  </div>
  ${menuHeading('process-1', '02 · Analytical Process', 5)}
- ${menuCard('process-1', 'Step by step')}
- ${menuCard('process-2', 'Mathematical Methods Applied in the Website')}
- ${menuCard('process-3', 'Tools and Software Used')}
+ ${menuCard('process-1', topicTitles['process-1'])}
+ ${menuCard('process-2', topicTitles['process-2'])}
+ ${menuCard('process-3', topicTitles['process-3'])}
  ${menuHeading('outcomes', '03 · Outcomes', 6)}
  <div class="outcomes-card">
-  ${menuCard('outcomes', contents[6][0], '', 6)}
+  ${menuCard('outcomes', topicTitles['outcomes'], '', 6)}
  </div>`;
 document.querySelectorAll('#cards .card').forEach((c,i)=>c.style.animationDelay=Math.min(i*.06,.9)+'s');
 $('agenda').innerHTML = contents.map(([title, [id]], i) =>
  `<li><a href="#${id}" lang="en"><span>${String(i + 1).padStart(2, '0')}</span>${title}</a></li>`
 ).join('');
 
+const ITEMS='.ph,.bx:not(.question),.ppl>div,.steps>div,.tools span';
 let cur=null,idx=0,toLast=false;
 const O=Object.keys(T);
 const go=(i,last)=>{if(i<0||i>=O.length)return;toLast=!!last;location.hash=O[i]};
-const draw=()=>{const t=T[cur],k=O.indexOf(cur),n=O[k+1],p=O[k-1];$('frame').innerHTML=t.s[idx][1];$('vt').textContent=t.t;
+const memberPreview = $('memberPreview');
+let activeMemberPortrait = null;
+const hideMemberPreview = () => {
+ if (!activeMemberPortrait) return;
+ activeMemberPortrait = null;
+ memberPreview.hidePopover();
+};
+const showMemberPreview = portrait => {
+ if (activeMemberPortrait === portrait) return;
+ const image = $('memberPreviewImage');
+ image.src = portrait.dataset.detailPhoto;
+ const memberCard = portrait.closest('.ppl > div');
+ $('memberPreviewPortrait').src = portrait.src;
+ $('memberPreviewName').textContent = memberCard.querySelector('b').textContent;
+ const memberCode = memberCard.querySelector('.member-detail').textContent;
+ $('memberPreviewCode').textContent = memberCode;
+ memberPreview.classList.toggle('member-preview--waist', memberCode === '66104621');
+ if (!activeMemberPortrait) memberPreview.showPopover();
+ activeMemberPortrait = portrait;
+};
+for (const frame of [$('frame'), $('mframe')]) {
+ frame.addEventListener('pointerover', event => {
+  const portrait = event.target.closest('.ppl .portrait')?.querySelector('img.av');
+  if (portrait && event.pointerType !== 'touch') showMemberPreview(portrait);
+ });
+ frame.addEventListener('pointerout', event => {
+  const container = event.target.closest('.ppl .portrait');
+  if (event.pointerType !== 'touch' && container?.contains(activeMemberPortrait) && !container.contains(event.relatedTarget)) {
+   hideMemberPreview();
+  }
+ });
+}
+
+const courseDetails = $('courseDetails');
+let activeCourseCard = null;
+let courseCloseTimer;
+const hideCourseDetails = () => {
+ clearTimeout(courseCloseTimer);
+ if (!activeCourseCard) return;
+ activeCourseCard.setAttribute('aria-expanded', 'false');
+ activeCourseCard = null;
+ courseDetails.hidePopover();
+};
+const scheduleCourseClose = () => {
+ clearTimeout(courseCloseTimer);
+ courseCloseTimer = setTimeout(hideCourseDetails, 170);
+};
+const placeCourseDetails = () => {
+ if (!activeCourseCard) return;
+ const anchor = activeCourseCard.getBoundingClientRect();
+ const margin = 12;
+ const preferredTop = anchor.bottom + 8 + courseDetails.offsetHeight <= innerHeight - margin
+  ? anchor.bottom + 8 : anchor.top - courseDetails.offsetHeight - 8;
+ courseDetails.style.top = Math.max(margin, preferredTop) + 'px';
+ courseDetails.style.left = Math.max(margin, Math.min(anchor.left, innerWidth - courseDetails.offsetWidth - margin)) + 'px';
+};
+const showCourseDetails = card => {
+ clearTimeout(courseCloseTimer);
+ if (activeCourseCard === card) return;
+ activeCourseCard?.setAttribute('aria-expanded', 'false');
+ const [code, , thai, description] = courses[Number(card.dataset.course)];
+ $('courseDetailsTitle').textContent = code + ' · ' + thai;
+ $('courseDescription').textContent = description;
+ if (!activeCourseCard) courseDetails.showPopover();
+ activeCourseCard = card;
+ card.setAttribute('aria-expanded', 'true');
+ placeCourseDetails();
+};
+for (const frame of [$('frame'), $('mframe')]) {
+ frame.addEventListener('pointerover', event => {
+  const card = event.target.closest('.course-card');
+  if (card && event.pointerType !== 'touch') showCourseDetails(card);
+ });
+ frame.addEventListener('pointerout', event => {
+  const card = event.target.closest('.course-card');
+  if (card && event.pointerType !== 'touch' && !card.contains(event.relatedTarget)) scheduleCourseClose();
+ });
+ frame.addEventListener('focusin', event => {
+  if (event.target.matches('.course-card:focus-visible')) showCourseDetails(event.target);
+ });
+ frame.addEventListener('focusout', event => {
+  if (event.target === activeCourseCard) hideCourseDetails();
+ });
+ frame.addEventListener('click', event => {
+  const card = event.target.closest('.course-card');
+  if (!card) return;
+  if (card === activeCourseCard && event.pointerType !== 'mouse') hideCourseDetails();
+  else showCourseDetails(card);
+ });
+}
+courseDetails.addEventListener('pointerenter', () => clearTimeout(courseCloseTimer));
+courseDetails.addEventListener('pointerleave', scheduleCourseClose);
+addEventListener('resize', placeCourseDetails);
+document.addEventListener('click', event => {
+ if (activeMemberPortrait && !event.target.closest('.ppl > div')) hideMemberPreview();
+ if (activeCourseCard && !event.target.closest('.course-card, #courseDetails')) hideCourseDetails();
+});
+
+const viewportObservers = new WeakMap();
+const renderSlide = (frame, html) => {
+ if (frame.contains(activeMemberPortrait)) hideMemberPreview();
+ if (frame.contains(activeCourseCard)) hideCourseDetails();
+ viewportObservers.get(frame)?.disconnect();
+ viewportObservers.delete(frame);
+ frame.innerHTML = html;
+ const viewport = frame.querySelector('.baseline-demo-viewport');
+ if (!viewport) return;
+ const website = viewport.querySelector('iframe');
+ const fitWebsite = () => {
+  const {clientWidth: width, clientHeight: height} = viewport;
+  if (!width || !height) return;
+  const scale = Math.min(width / 1280, height / 800, 1);
+  website.style.width = Math.ceil(width / scale) + 'px';
+  website.style.height = Math.ceil(height / scale) + 'px';
+  website.style.transform = `scale(${scale})`;
+ };
+ const observer = new ResizeObserver(fitWebsite);
+ observer.observe(viewport);
+ viewportObservers.set(frame, observer);
+ fitWebsite();
+};
+const draw=()=>{const t=T[cur],k=O.indexOf(cur),n=O[k+1],p=O[k-1];renderSlide($('frame'),t.s[idx][1]);$('vt').textContent=t.t;
  $('vp').textContent=`หัวข้อ ${k+1} / ${O.length} · สไลด์ ${idx+1} / ${t.s.length}`;
  const endT=idx===t.s.length-1,startT=idx===0;
  $('prev').disabled=startT&&!p;$('next').disabled=endT&&!n;
  $('next').title=endT&&n?`ไปหัวข้อถัดไป: ${T[n].t}`:'สไลด์ถัดไป';$('prev').title=startT&&p?`กลับไปหัวข้อ: ${T[p].t}`:'สไลด์ก่อนหน้า';
  $('thumbs').querySelectorAll('.thumb').forEach((b,i)=>{b.classList.toggle('on',i===idx);b.setAttribute('aria-current',i===idx)});
- $('frame').querySelectorAll('.ph,.bx,.ppl>div,.steps>div,.tools span').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
- const up=$('upnext');up.hidden=!n;if(n)up.innerHTML=`ต่อไป<br><b>${T[n].t} ›</b>`;up.classList.toggle('glow',endT)};
-const route=()=>{const h=location.hash.slice(1)||'cover';$('pop').hidden=true;$('mpop').hidden=true;
+ $('frame').querySelectorAll(ITEMS).forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
+ const up=$('upnext');up.hidden=!n;if(n)up.innerHTML=`<span>ต่อไป</span><b>${T[n].t} ›</b>`;up.classList.toggle('glow',endT)};
+const route=()=>{hideMemberPreview();hideCourseDetails();const h=location.hash.slice(1)||'cover';$('pop').hidden=true;$('mpop').hidden=true;
  const isT=h in T,isM=h==='menu'||isT;$('menuView').hidden=!isM;$('coverView').hidden=isM;
  $('viewer').hidden=!isT;document.body.style.overflow=isT?'hidden':'';
  if(isT){if(cur!==h){cur=h;idx=toLast?T[h].s.length-1:0;
@@ -333,43 +676,44 @@ $('prev').onclick=()=>{if(!cur)return;if(idx>0){idx--;draw()}else go(O.indexOf(c
 $('next').onclick=()=>{if(!cur)return;if(idx<T[cur].s.length-1){idx++;draw()}else go(O.indexOf(cur)+1)};
 
 const pop=$('pop');let lastF=null;
-const openPop=(k,t,hint)=>{pop.querySelector('.pbox').classList.remove('member-pop');$('pk').textContent=k;$('pt').textContent=t;$('pi').textContent=hint||'พื้นที่สำหรับภาพ วิดีโอ หรือสื่อโต้ตอบ';lastF=document.activeElement;pop.hidden=false;$('pclose').focus()};
+const openPop=(k,t,hint)=>{
+ const parent = document.fullscreenElement === $('viewer') ? $('viewer') : document.body;
+ if (pop.parentElement !== parent) parent.append(pop);
+ pop.querySelector('.pbox').classList.remove('baseline-details');$('pk').textContent=k;$('pt').textContent=t;$('pi').textContent=hint||'พื้นที่สำหรับภาพ วิดีโอ หรือสื่อโต้ตอบ';lastF=document.activeElement;pop.hidden=false;$('pclose').focus()};
 const closePop=()=>{pop.hidden=true;lastF&&lastF.focus&&lastF.focus()};
 $('pclose').onclick=closePop;pop.addEventListener('click',e=>{if(e.target===pop)closePop()});
-const itemPop=(el,topic)=>{const head=el.querySelector('b');let t=(head?head.textContent:el.textContent).replace(/\s+/g,' ').trim();
+const itemPop=(el,topic)=>{
+ if (el.dataset.baselineDetail) {
+  const details = {
+   features: ['ฟังก์ชัน', mathVerseFeatures],
+   build: ['วิธีการสร้าง', mathVerseBuildFlow],
+   theories: ['Fundamental Theories', mathVerseTheories]
+  };
+  const key = el.dataset.baselineDetail;
+  const [title, entries] = details[key];
+  openPop(topic, title);
+  pop.querySelector('.pbox').classList.add('baseline-details');
+  $('pi').innerHTML = `<ul class="baseline-description-list">${entries.map(([label, description, buildMethod], i) =>
+   `<li><strong>${key === 'build' ? (i + 1) + '. ' : ''}${label}</strong><p>${description}</p>${buildMethod ? `<p class="baseline-build-method"><strong>แนวทางการสร้าง</strong> ${buildMethod}</p>` : ''}</li>`
+  ).join('')}</ul>`;
+  return;
+ }
+ const head=el.querySelector('b');let t=(head?head.textContent:el.textContent).replace(/\s+/g,' ').trim();
  if(el.matches('.ph'))t=el.innerHTML.split('<br>')[0].replace(/<[^>]+>/g,'').trim();
  const portrait = el.querySelector('img.av');
- const memberDetail = el.querySelector('.member-detail');
- openPop(topic,t,memberDetail?.textContent || (el.matches('.ph') ? el.textContent.trim() : ''));
- if (!portrait) return;
- pop.querySelector('.pbox').classList.add('member-pop');
- const area = $('pi');
- area.innerHTML = '<div class="member-zoom-viewport" tabindex="0" aria-label="รูปสมาชิก"><div class="member-zoom-stage"></div></div><button type="button" class="member-zoom-toggle" aria-pressed="false">ซูม 2×</button>';
- const viewport = area.firstElementChild;
- const stage = viewport.firstElementChild;
- const toggle = area.lastElementChild;
- const fullPortrait = new Image();
- fullPortrait.src = portrait.src;
- fullPortrait.alt = t;
- stage.append(fullPortrait);
- toggle.onclick = () => {
-  const zoomed = stage.classList.toggle('is-zoomed');
-  toggle.setAttribute('aria-pressed', zoomed);
-  toggle.textContent = zoomed ? 'กลับขนาดพอดี' : 'ซูม 2×';
-  viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
- };
- const detail = document.createElement('p');
- detail.textContent = memberDetail.textContent;
- area.append(detail);
+ if (portrait) {
+  showMemberPreview(portrait);
+  return;
+ }
+ openPop(topic,t,el.matches('.ph') ? el.textContent.trim() : '');
 };
-$('frame').addEventListener('click',e=>{const el=e.target.closest('.ph,.bx,.ppl>div,.steps>div,.tools span');if(el)itemPop(el,T[cur].t)});
+$('frame').addEventListener('click',e=>{const el=e.target.closest('[data-baseline-detail],' + ITEMS);if(el)itemPop(el,T[cur].t)});
 $('frame').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[tabindex]')){e.preventDefault();e.target.click()}});
 
 let mslides = [], midx = 0, mlast = null;
-const ITEMS='.ph,.bx,.ppl>div,.steps>div,.tools span';
 const mdraw = () => {
  const {id, html} = mslides[midx];
- $('mframe').innerHTML = html;
+ renderSlide($('mframe'), html);
  $('mp').textContent = `สไลด์ ${midx + 1} / ${mslides.length}`;
  $('mthumbs').innerHTML = mslides.map(({label}, i) =>
   `<button class="thumb${i === midx ? ' on' : ''}" data-i="${i}">${i + 1}. ${label}</button>`
@@ -381,7 +725,8 @@ const mdraw = () => {
 };
 const mopen = link => {
  const id = link.hash.slice(1);
- const [title, ids] = contents[link.dataset.section] ?? [T[id].t, [id]];
+ const ids = contents[link.dataset.section]?.[1] ?? [id];
+ const title = link.classList.contains('sec') ? link.textContent.trim() : T[id].t;
  mslides = ids.flatMap(id => T[id].s.map(([label, html]) => ({
   id, html, label: ids.length > 1 && T[id].s.length > 1 ? T[id].t + ' · ' + label : label
  })));
@@ -392,17 +737,17 @@ const mopen = link => {
  mdraw();
  $('mclose').focus();
 };
-const mclose=()=>{$('mpop').hidden=true;mlast?.focus()};
+const mclose=()=>{hideMemberPreview();hideCourseDetails();$('mpop').hidden=true;mlast?.focus()};
 $('cards').addEventListener('click',e=>{const a=e.target.closest('a.card');if(!a)return;e.preventDefault();mopen(a)});
 $('mclose').onclick=mclose;$('mpop').addEventListener('click',e=>{if(e.target.id==='mpop')mclose()});
 $('mprev').onclick=()=>{if(midx>0){midx--;mdraw()}};
 $('mnext').onclick=()=>{if(midx<mslides.length-1){midx++;mdraw()}};
 $('mthumbs').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(b){midx=+b.dataset.i;mdraw()}});
-$('mframe').addEventListener('click',e=>{const el=e.target.closest(ITEMS);if(el)itemPop(el,T[mslides[midx].id].t)});
+$('mframe').addEventListener('click',e=>{const el=e.target.closest('[data-baseline-detail],' + ITEMS);if(el)itemPop(el,T[mslides[midx].id].t)});
 $('mframe').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[tabindex]')){e.preventDefault();e.target.click()}});
 $('back').onclick=()=>{location.hash='menu'};
 $('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('viewer').requestFullscreen()}catch(e){$('fs').disabled=true;$('fs').textContent='ใช้เต็มจอไม่ได้'}};
-document.addEventListener('keydown',e=>{if(!pop.hidden){if(e.key==='Escape')closePop();return}if(!$('mpop').hidden){if(e.key==='Escape')mclose();else if(e.key==='ArrowRight')$('mnext').click();else if(e.key==='ArrowLeft')$('mprev').click();return}if(!cur)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='Escape'&&!document.fullscreenElement)location.hash='menu'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeMemberPortrait){hideMemberPreview();return}if(e.key==='Escape'&&activeCourseCard){hideCourseDetails();return}if(!pop.hidden){if(e.key==='Escape')closePop();return}if(!$('mpop').hidden){if(e.key==='Escape')mclose();else if(e.key==='ArrowRight')$('mnext').click();else if(e.key==='ArrowLeft')$('mprev').click();return}if(!cur)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='Escape'&&!document.fullscreenElement)location.hash='menu'});
 const coverPreview = $('coverPreview');
 let previewLink = null;
 let previewCloseTimer;
@@ -433,7 +778,10 @@ const showCoverPreview = link => {
  if (id === 'cover') {
   coverPreview.innerHTML = '<h2>หน้าปกโครงงาน</h2>' + $('coverView').querySelector('.title').innerText;
  } else {
-  coverPreview.innerHTML = '<h2>' + T[id].t + '</h2><figure class="frame">' + T[id].s[0][1] + '</figure>';
+  const preview = id === 'baseline'
+   ? '<img class="cover-preview-demo-logo" src="img/logomv.png" alt="MathVerse logo">'
+   : '<figure class="frame">' + T[id].s[0][1] + '</figure>';
+  coverPreview.innerHTML = '<h2>' + T[id].t + '</h2>' + preview;
  }
  coverPreview.hidden = false;
  placeCoverPreview();
