@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>อัตราส่วน · คณิตศาสตร์ ม.1 · MNG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   สีหลัก — แก้ตรงนี้ให้ตรงกับโทนสีของเว็บ MNG
+   ========================================================= */
+:root{
+  --primary:#4F46E5;      /* สีหลัก (หัวข้อ ปุ่ม เส้นจำนวนบน) */
+  --primary-soft:#EEF0FF;
+  --second:#0EA5A4;       /* สีรอง (เส้นจำนวนล่าง ส่วนที่ 2) */
+  --second-soft:#E3F7F6;
+  --accent:#F59E0B;       /* สีเน้น (ลองทำ ไฮไลต์) */
+  --accent-soft:#FFF4DE;
+  --ink:#1C2140;
+  --muted:#636A8C;
+  --bg:#FAFAFD;
+  --card:#FFFFFF;
+  --line:#E3E5F0;
+  --good:#16A34A; --good-soft:#E6F7EC;
+  --bad:#DC2626;  --bad-soft:#FDECEC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#151830;font-family:'Sarabun','Loma',sans-serif;color:var(--ink)}
+button,input{font-family:inherit}
+.deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{width:1600px;height:900px;flex:none;position:relative;background:var(--bg);overflow:hidden;transform-origin:center center}
+.stage::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:var(--primary-soft);right:-200px;top:-220px;opacity:.7}
+.stage::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:var(--accent-soft);left:-140px;bottom:-160px;opacity:.8}
+
+.slide{position:absolute;inset:0;padding:56px 84px 96px;display:none;flex-direction:column;z-index:1}
+.slide.active{display:flex;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+h1,h2,h3,.prompt{font-family:'Prompt','Loma',sans-serif}
+.kicker{display:flex;align-items:center;gap:12px;font-family:'Prompt';font-weight:500;font-size:22px;color:var(--primary);margin-bottom:6px}
+.kicker .num{background:var(--primary);color:#fff;border-radius:10px;padding:2px 12px;font-size:20px}
+h2{font-size:48px;font-weight:600;margin:0 0 18px;line-height:1.2}
+p{margin:0}
+.body{font-size:26px;line-height:1.55}
+
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:18px;min-height:0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px 26px;font-size:25px;line-height:1.55}
+.card h3{margin:0 0 6px;font-size:23px;font-weight:600;display:flex;align-items:center;gap:10px}
+.card h3 svg{width:28px;height:28px;flex:none}
+.def{background:var(--primary-soft);border-color:transparent;border-left:7px solid var(--primary)}
+.def h3{color:var(--primary)}
+.ex h3{color:var(--second)}
+.try{background:var(--accent-soft);border-color:transparent;border-left:7px solid var(--accent)}
+.try h3{color:#B45309}
+.m{font-family:'Prompt';font-weight:600;white-space:nowrap}
+.hl{color:var(--primary);font-weight:700}
+.hl2{color:var(--second);font-weight:700}
+.hl3{color:#C2410C;font-weight:700}
+.tight .card{font-size:22.5px;padding:14px 24px;line-height:1.48}
+.tight .col{gap:14px}
+.small{font-size:21px;color:var(--muted)}
+ul.clean{margin:4px 0 0;padding-left:28px}
+ul.clean li{margin:2px 0}
+
+.reveal-btn{margin-top:8px;border:none;background:var(--accent);color:#fff;font-size:20px;font-weight:600;padding:6px 18px;border-radius:999px;cursor:pointer}
+.reveal-btn:hover{filter:brightness(1.05)}
+.answer{display:none;margin-top:8px;padding:8px 14px;background:#fff;border-radius:12px;border:1.5px dashed var(--accent)}
+.answer.show{display:block;animation:fadeIn .3s}
+
+/* interactive panel */
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:22px 26px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px -18px rgba(40,40,100,.35)}
+.panel-title{font-family:'Prompt';font-weight:600;font-size:24px;display:flex;align-items:center;gap:10px}
+.panel-title .live{font-size:15px;background:var(--good-soft);color:var(--good);padding:2px 10px;border-radius:999px;font-weight:600}
+.ctrl{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:12px;font-size:21px}
+.ctrl b{font-family:'Prompt';font-size:26px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--primary);height:28px;cursor:pointer}
+.ctrl.c2 input{accent-color:var(--second)}
+.ctrl.c3 input{accent-color:var(--accent)}
+.readout{font-family:'Prompt';font-size:34px;font-weight:600;text-align:center;padding:8px;border-radius:14px;background:var(--bg)}
+.numin{width:110px;font-size:26px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;text-align:center;font-family:'Prompt';color:var(--ink);background:#fff}
+.numin:focus{outline:none;border-color:var(--primary)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:22px}
+.colon{font-family:'Prompt';font-size:30px;font-weight:600}
+.btn{border:none;background:var(--primary);color:#fff;font-size:20px;font-weight:600;padding:9px 20px;border-radius:12px;cursor:pointer}
+.btn.ghost{background:var(--primary-soft);color:var(--primary)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;border:none;padding:10px;border-radius:12px;font-size:20px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--muted)}
+.tab.on{background:var(--primary);color:#fff}
+.steps{font-size:22px;line-height:1.6;background:var(--bg);border-radius:14px;padding:12px 18px;min-height:150px}
+.steps ol{margin:0;padding-left:26px}
+.result{font-family:'Prompt';font-weight:600;font-size:26px;margin-top:6px}
+.result.ok{color:var(--good)} .result.no{color:var(--bad)}
+
+/* title */
+.title-wrap{flex:1;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:40px}
+.title-wrap h1{font-size:120px;font-weight:700;margin:0;line-height:1.1;color:var(--ink)}
+.title-wrap h1 span{color:var(--primary)}
+.pill{display:inline-block;font-family:'Prompt';font-size:22px;padding:6px 18px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:500;margin-right:10px;margin-bottom:10px}
+.pill.alt{background:var(--accent-soft);color:#B45309}
+.agenda{display:grid;grid-template-columns:auto auto;justify-content:start;gap:12px 40px;margin-top:28px;font-size:24px}
+.agenda a{white-space:nowrap;display:flex;gap:12px;align-items:center;color:var(--ink);text-decoration:none;padding:6px 12px 6px 6px;margin:-6px -12px -6px -6px;border-radius:14px;transition:background .2s,color .2s}
+.agenda a:hover{background:var(--primary-soft);color:var(--primary)}
+.agenda a:hover i{background:var(--primary)}
+.agenda a::after{content:"→";margin-left:2px;opacity:0;transition:opacity .2s;color:var(--primary);font-family:Prompt}
+.agenda a:hover::after{opacity:1}
+.agenda-hint{margin-top:16px;font-size:18px;color:var(--muted)}
+.agenda i{font-style:normal;font-family:'Prompt';font-weight:600;width:38px;height:38px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+
+/* tape */
+.tape-row{display:flex;align-items:center;gap:12px;font-size:21px}
+.tape-row .lab{width:88px;font-weight:600}
+.tape{display:flex;gap:4px;flex:1}
+.unit{height:50px;border-radius:8px;display:grid;place-items:center;color:#fff;font-family:'Prompt';font-size:17px;font-weight:500;transition:all .3s}
+.tape-row .val{width:110px;text-align:right;font-family:'Prompt';font-weight:600;font-size:24px}
+
+/* mistakes */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1}
+.mis{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:20px 24px;font-size:23px;line-height:1.5;display:flex;flex-direction:column;gap:8px}
+.mis h3{margin:0;font-size:25px;font-weight:600}
+.wrong{background:var(--bad-soft);border-radius:12px;padding:8px 14px}
+.wrong b{color:var(--bad)}
+.right{background:var(--good-soft);border-radius:12px;padding:8px 14px;display:none}
+.right.show{display:block;animation:fadeIn .3s}
+.right b{color:var(--good)}
+.mis .reveal-btn{align-self:flex-start;background:var(--good)}
+
+/* quiz */
+.quiz{flex:1;display:flex;flex-direction:column;gap:18px;max-width:1150px;width:100%;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-family:'Prompt';font-size:22px;color:var(--muted)}
+.dots{display:flex;gap:8px}
+.dots span{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.dots span.cur{background:var(--primary);transform:scale(1.15)}
+.dots span.ok{background:var(--good)} .dots span.no{background:var(--bad)}
+.qtext{font-size:32px;font-weight:600;line-height:1.5;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:22px 28px}
+.qtype{font-size:18px;font-family:'Prompt';color:var(--primary);display:block;margin-bottom:4px;font-weight:500}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 20px;font-size:28px;text-align:left;cursor:pointer;font-family:'Prompt';display:flex;gap:14px;align-items:center;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--primary)}
+.opt .lt{width:40px;height:40px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:600;flex:none;font-size:22px}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.fill{display:flex;gap:14px;align-items:center}
+.fill input{width:260px;font-size:30px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;font-family:'Prompt';text-align:center}
+.fill input:focus{outline:none;border-color:var(--primary)}
+.fb{display:none;border-radius:16px;padding:14px 22px;font-size:24px;line-height:1.5}
+.fb.show{display:block;animation:fadeIn .3s}
+.fb.ok{background:var(--good-soft);border-left:7px solid var(--good)}
+.fb.no{background:var(--bad-soft);border-left:7px solid var(--bad)}
+.fb b{font-family:'Prompt'}
+.qnav{display:flex;justify-content:flex-end}
+.score{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.score .big{font-family:'Prompt';font-size:140px;font-weight:700;color:var(--primary);line-height:1}
+.score p{font-size:30px}
+
+/* summary */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1}
+.sum .card{display:flex;gap:20px;align-items:flex-start;font-size:24px}
+.sum .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;flex:none;font-family:'Prompt';font-weight:700;font-size:26px;color:#fff}
+
+/* การตัดบรรทัด: ไม่ให้คำสำคัญขาดกลางคำ */
+.slide{line-break:strict;overflow-wrap:normal;word-break:normal}
+.card,.mis,.qtext,.fb,.steps,.answer,.body,p,li{text-wrap:pretty}
+h2{text-wrap:balance}
+.nw{white-space:nowrap}
+
+/* bottom bar */
+.bar{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;z-index:5;font-family:'Prompt'}
+.brand{font-size:18px;color:var(--muted);font-weight:500}
+.brand b{color:var(--primary)}
+.navs{display:flex;align-items:center;gap:12px}
+.nbtn{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.nbtn:hover{border-color:var(--primary);color:var(--primary)}
+.nbtn svg{width:22px;height:22px}
+.nbtn.home{width:auto;display:flex;gap:8px;padding:0 16px;font-family:Prompt;font-size:18px;margin-right:12px}
+.nbtn.home span{white-space:nowrap}
+.pnum{font-size:20px;min-width:74px;text-align:center;color:var(--muted)}
+.progress{position:absolute;left:0;bottom:0;height:6px;background:var(--primary);transition:width .35s;z-index:6}
+</style>
+</head>
+<body>
+
+<!-- ไอคอน -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- ============ 1. ปก ============ -->
+<section class="slide">
+  <div class="title-wrap">
+    <div>
+      <span class="pill">คณิตศาสตร์ ม.1 ภาคเรียนที่ 2</span><span class="pill alt">ตัวชี้วัด ค 1.1 ม.1/3</span>
+      <h1>อัตรา<span>ส่วน</span></h1>
+      <p class="body" style="color:var(--muted);font-size:28px">หนังสือเรียนรายวิชาพื้นฐาน สสวท. ม.1 เล่ม 2</p>
+      <div class="agenda">
+        <a href="#2" data-go="1"><i>1</i>ความหมายของอัตราส่วน</a>
+        <a href="#3" data-go="2"><i>2</i>อัตราส่วนที่เท่ากัน</a>
+        <a href="#5" data-go="4"><i>3</i>อัตราส่วนของหลายจำนวน</a>
+        <a href="#6" data-go="5"><i>4</i>โจทย์ปัญหาในชีวิตประจำวัน</a>
+      </div>
+      <p class="agenda-hint">คลิกหัวข้อเพื่อไปยังเนื้อหา · กดปุ่ม “หน้าแรก” มุมขวาล่างเพื่อกลับมาที่นี่</p>
+    </div>
+    <svg viewBox="0 0 520 420" width="560">
+      <g font-family="Prompt" font-weight="600" text-anchor="middle">
+        <rect x="20" y="30" width="480" height="340" rx="36" fill="#fff" stroke="#E3E5F0" stroke-width="3"/>
+        <text x="260" y="100" font-size="28" fill="#636A8C">ส้ม : แอปเปิล</text>
+        <circle cx="85" cy="185" r="30" fill="var(--accent)"/><circle cx="155" cy="185" r="30" fill="var(--accent)"/>
+        <text x="215" y="200" font-size="48" fill="#1C2140">:</text>
+        <circle cx="285" cy="185" r="30" fill="var(--second)"/><circle cx="355" cy="185" r="30" fill="var(--second)"/><circle cx="425" cy="185" r="30" fill="var(--second)"/>
+        <text x="260" y="320" font-size="84" fill="var(--primary)">2 : 3</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ 2. ความหมาย ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">01</span>ความหมายของอัตราส่วน</div>
+  <h2>อัตราส่วน คือ การเปรียบเทียบปริมาณ</h2>
+  <div class="cols tight">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>นิยาม</h3>
+        อัตราส่วนของปริมาณ <span class="m">a</span> ต่อปริมาณ <span class="m">b</span> เขียนแทนด้วย <span class="m hl">a : b</span> หรือ <span class="m hl">a/b</span> อ่านว่า “a ต่อ b” <span class="small">(a เป็นจำนวนแรก, b เป็นจำนวนหลัง, a และ b มากกว่า 0)</span>
+        <ul class="clean">
+          <li>หน่วยเดียวกัน → <b>ไม่ต้อง</b>เขียนหน่วย</li>
+          <li>หน่วยต่างกัน → <b>ต้อง</b>เขียนหน่วยกำกับ</li>
+        </ul>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่าง</h3>
+        ห้อง ม.1/2 มีนักเรียนชาย 18 คน หญิง 20 คน<br>
+        ชาย : หญิง = <span class="m hl">18 : 20</span> &nbsp;·&nbsp; หญิง : ชาย = <span class="m hl2">20 : 18</span><br>
+        กล้วยทอด 3 ถุง ราคา 20 บาท<br>
+        จำนวนถุง : ราคา (บาท) = <span class="m hl">3 : 20</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="align-items:center;gap:10px">
+        <svg viewBox="0 0 560 250" width="100%">
+          <g font-family="Prompt">
+            <text x="150" y="120" text-anchor="middle" font-size="110" font-weight="700" fill="var(--primary)">a</text>
+            <text x="280" y="115" text-anchor="middle" font-size="100" font-weight="700" fill="#1C2140">:</text>
+            <text x="410" y="120" text-anchor="middle" font-size="110" font-weight="700" fill="var(--second)">b</text>
+            <rect x="80" y="150" width="140" height="44" rx="22" fill="var(--primary-soft)"/>
+            <text x="150" y="180" text-anchor="middle" font-size="22" fill="var(--primary)" font-weight="600">จำนวนแรก</text>
+            <rect x="340" y="150" width="140" height="44" rx="22" fill="var(--second-soft)"/>
+            <text x="410" y="180" text-anchor="middle" font-size="22" fill="var(--second)" font-weight="600">จำนวนหลัง</text>
+            <text x="280" y="236" text-anchor="middle" font-size="22" fill="#636A8C">ลำดับสำคัญ! a : b ≠ b : a</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        ไข่ไก่ 10 ฟอง ราคา 45 บาท<br>
+        1) จำนวนไข่ (ฟอง) : ราคา (บาท) = ?<br>
+        2) จากห้อง ม.1/2 นักเรียนชาย : นักเรียนทั้งห้อง = ?<br>
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">1) <span class="m">10 : 45</span> &nbsp; 2) <span class="m">18 : 38</span> (ทั้งห้อง 18 + 20 = 38 คน)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. อัตราส่วนที่เท่ากัน + เส้นจำนวนคู่ ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">02</span>อัตราส่วนที่เท่ากัน · การคูณและการหาร</div>
+  <h2>คูณหรือหารด้วยจำนวนเดียวกัน ได้อัตราส่วนที่เท่ากัน</h2>
+  <div class="cols tight">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>หลักการ</h3>
+        นำจำนวนเดียวกันที่ไม่ใช่ 0 ไป<b>คูณ</b>หรือ<b>หาร</b>ทั้งจำนวนแรกและจำนวนหลัง<br>
+        <span class="m hl">a : b = (a × c) : (b × c) = (a ÷ c) : (b ÷ c)</span>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่าง</h3>
+        ชาเย็น ใช้ใบชา 2 ช้อน : น้ำ 3 แก้ว ถ้าทำ 3 เท่า<br>
+        <span class="m">2 : 3 = (2×3) : (3×3) = <span class="hl">6 : 9</span></span><br>
+        <b>อัตราส่วนอย่างต่ำ</b> → หารด้วย ห.ร.ม. &nbsp;<span class="m">18 : 20 = (18÷2) : (20÷2) = <span class="hl">9 : 10</span></span>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        1) เขียนอัตราส่วนที่เท่ากับ 4 : 5 มา 3 อัตราส่วน &nbsp; 2) เขียน 24 : 36 ให้เป็นอัตราส่วนอย่างต่ำ
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">1) <span class="m">8 : 10, 12 : 15, 16 : 20</span> &nbsp; 2) <span class="m">24 : 36 = 2 : 3</span> (หารด้วย 12)</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">เส้นจำนวนคู่ <span class="live">ปรับค่าได้</span></div>
+        <svg id="nl" viewBox="0 0 640 250" width="100%"></svg>
+        <div class="ctrl"><span>ใบชา (ช้อน)</span><input type="range" id="nlA" min="1" max="9" value="2"><b id="nlAv">2</b></div>
+        <div class="ctrl c2"><span>น้ำ (แก้ว)</span><input type="range" id="nlB" min="1" max="9" value="3"><b id="nlBv">3</b></div>
+        <div class="ctrl c3"><span>จำนวนเท่า</span><input type="range" id="nlK" min="1" max="6" value="3"><b id="nlKv">3</b></div>
+        <div class="readout" id="nlOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. คูณไขว้ + ตัวคำนวณ ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">02</span>อัตราส่วนที่เท่ากัน · การคูณไขว้</div>
+  <h2>ตรวจสอบอัตราส่วนที่เท่ากันด้วยการคูณไขว้</h2>
+  <div class="cols tight">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>หลักการ</h3>
+        <span class="m hl">a : b = c : d</span> ก็ต่อเมื่อ <span class="m hl">a × d = b × c</span>
+        <svg viewBox="0 0 360 120" width="300" style="display:block;margin:6px auto 0">
+          <g font-family="Prompt" font-size="44" font-weight="600" text-anchor="middle">
+            <text x="80" y="48" fill="var(--primary)">a</text><text x="80" y="110" fill="var(--second)">b</text>
+            <line x1="50" y1="62" x2="110" y2="62" stroke="#1C2140" stroke-width="3"/>
+            <text x="180" y="78" fill="#1C2140">=</text>
+            <text x="280" y="48" fill="var(--second)">c</text><text x="280" y="110" fill="var(--primary)">d</text>
+            <line x1="250" y1="62" x2="310" y2="62" stroke="#1C2140" stroke-width="3"/>
+            <line x1="105" y1="40" x2="255" y2="95" stroke="var(--primary)" stroke-width="3" stroke-dasharray="6 5"/>
+            <line x1="105" y1="95" x2="255" y2="40" stroke="var(--second)" stroke-width="3" stroke-dasharray="6 5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่าง</h3>
+        <span class="m">6 : 8</span> กับ <span class="m">9 : 12</span> → 6 × 12 = 72, 8 × 9 = 72 → <b style="color:var(--good)">เท่ากัน</b><br>
+        <span class="m">3 : 5</span> กับ <span class="m">4 : 7</span> → 3 × 7 = 21, 5 × 4 = 20 → <b style="color:var(--bad)">ไม่เท่ากัน</b>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        <span class="m">15 : 25</span> กับ <span class="m">6 : 10</span> เท่ากันหรือไม่
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">15 × 10 = 150 และ 25 × 6 = 150 → <b>เท่ากัน</b> (ทั้งคู่เท่ากับ 3 : 5)</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">ตัวคำนวณอัตราส่วน <span class="live">คำนวณสด</span></div>
+        <div class="tabs"><button class="tab on" data-tab="simp">ทำให้เป็นอย่างต่ำ</button><button class="tab" data-tab="check">ตรวจว่าเท่ากันไหม</button></div>
+        <div id="tab-simp">
+          <div class="row"><input class="numin" id="sA" value="45"><span class="colon">:</span><input class="numin" id="sB" value="60"><button class="btn" id="sGo">คำนวณ</button></div>
+        </div>
+        <div id="tab-check" style="display:none">
+          <div class="row"><input class="numin" id="cA" value="6"><span class="colon">:</span><input class="numin" id="cB" value="8">
+            <span style="font-family:Prompt;font-size:26px;margin:0 6px">กับ</span>
+            <input class="numin" id="cC" value="9"><span class="colon">:</span><input class="numin" id="cD" value="12"></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="cGo">ตรวจสอบ</button></div>
+        </div>
+        <div class="steps" id="calcOut"></div>
+        <p class="small">รองรับทศนิยม เช่น 1.5 : 2.25</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. หลายจำนวน ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">03</span>อัตราส่วนของจำนวนหลายจำนวน</div>
+  <h2>รวมอัตราส่วน a : b และ b : c เป็น a : b : c</h2>
+  <div class="cols tight">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>หลักการ</h3>
+        <span class="m hl">a : b : c</span> หมายถึง a : b, b : c และ a : c พร้อมกัน<br>
+        วิธีรวม: ทำให้<b>จำนวนที่ใช้ร่วมกัน</b> (ตัว b) มีค่าเท่ากัน โดยใช้ <b>ค.ร.น.</b>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่าง</h3>
+        ผสมคอนกรีต ปูนซีเมนต์ : ทราย = <span class="m">2 : 3</span> และ ทราย : หิน = <span class="m">4 : 5</span><br>
+        ค.ร.น. ของ 3 และ 4 คือ 12<br>
+        <span class="m">2 : 3 = 8 : 12</span> (×4) &nbsp;และ&nbsp; <span class="m">4 : 5 = 12 : 15</span> (×3)<br>
+        ปูน : ทราย : หิน = <span class="m hl">8 : 12 : 15</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel">
+        <div class="panel-title">จัดแถวให้ “ทราย” เท่ากัน</div>
+        <svg viewBox="0 0 620 300" width="100%">
+          <g font-family="Prompt" text-anchor="middle" font-weight="600">
+            <text x="150" y="40" font-size="24" fill="#636A8C">ปูน</text>
+            <text x="310" y="40" font-size="24" fill="#636A8C">ทราย</text>
+            <text x="470" y="40" font-size="24" fill="#636A8C">หิน</text>
+            <rect x="90" y="60" width="440" height="62" rx="14" fill="var(--primary-soft)"/>
+            <text x="150" y="104" font-size="36" fill="var(--primary)">2 → 8</text>
+            <text x="310" y="104" font-size="36" fill="var(--primary)">3 → 12</text>
+            <text x="580" y="100" font-size="22" fill="var(--primary)">×4</text>
+            <rect x="90" y="136" width="440" height="62" rx="14" fill="var(--second-soft)"/>
+            <text x="310" y="180" font-size="36" fill="var(--second)">4 → 12</text>
+            <text x="470" y="180" font-size="36" fill="var(--second)">5 → 15</text>
+            <text x="580" y="176" font-size="22" fill="var(--second)">×3</text>
+            <rect x="250" y="56" width="120" height="146" rx="16" fill="none" stroke="var(--accent)" stroke-width="4" stroke-dasharray="8 6"/>
+            <text x="150" y="268" font-size="52" fill="#1C2140">8</text><text x="230" y="266" font-size="48" fill="#1C2140">:</text>
+            <text x="310" y="268" font-size="52" fill="#1C2140">12</text><text x="390" y="266" font-size="48" fill="#1C2140">:</text>
+            <text x="470" y="268" font-size="52" fill="#1C2140">15</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        ก : ข = <span class="m">3 : 4</span> และ ข : ค = <span class="m">6 : 7</span> จงหา ก : ข : ค
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">ค.ร.น. ของ 4 และ 6 คือ 12 → 3 : 4 = 9 : 12, 6 : 7 = 12 : 14 → <span class="m">ก : ข : ค = 9 : 12 : 14</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. แบ่งตามอัตราส่วน (แถบบาร์) ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">04</span>โจทย์ปัญหา · การแบ่งตามอัตราส่วน</div>
+  <h2>แบ่งปริมาณทั้งหมดตามอัตราส่วน</h2>
+  <div class="cols tight">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>ขั้นตอน</h3>
+        ① รวมจำนวนส่วนทั้งหมด &nbsp;② หาค่าของ 1 ส่วน = ทั้งหมด ÷ จำนวนส่วน &nbsp;③ คูณจำนวนส่วนของแต่ละคน
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่าง</h3>
+        แม่ให้เงิน 600 บาท แบ่งให้พี่ : น้อง = <span class="m">2 : 3</span><br>
+        ① 2 + 3 = 5 ส่วน &nbsp;② 1 ส่วน = 600 ÷ 5 = 120 บาท<br>
+        ③ พี่ได้ 2 × 120 = <span class="m hl">240 บาท</span>, น้องได้ 3 × 120 = <span class="m hl2">360 บาท</span>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        น้ำมะพร้าว 450 มิลลิลิตร เทใส่แก้ว 2 ใบ ในอัตราส่วน <span class="m">4 : 5</span> แต่ละแก้วมีน้ำมะพร้าวเท่าไร
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">9 ส่วน → 1 ส่วน = 450 ÷ 9 = 50 มล. → แก้วแรก <span class="m">200 มล.</span> แก้วที่สอง <span class="m">250 มล.</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">แถบบาร์แบ่งปริมาณ <span class="live">ปรับค่าได้</span></div>
+        <div class="row">ทั้งหมด <input class="numin" id="tT" value="600" style="width:130px">
+          &nbsp;อัตราส่วน <input class="numin" id="tA" value="2" style="width:70px"><span class="colon">:</span><input class="numin" id="tB" value="3" style="width:70px"><span class="colon">:</span><input class="numin" id="tC" value="" placeholder="–" style="width:70px"></div>
+        <div id="tapeRows" style="display:flex;flex-direction:column;gap:12px;margin-top:6px"></div>
+        <div class="steps" id="tapeSteps" style="min-height:0"></div>
+        <p class="small">เว้นช่องที่ 3 ว่างไว้ได้ ถ้าแบ่งให้ 2 คน</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. ชีวิตประจำวัน ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">04</span>โจทย์ปัญหาในชีวิตประจำวัน</div>
+  <h2>หา “กี่เท่า” แล้วคูณอีกจำนวนด้วยค่าเดียวกัน</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="card ex">
+      <h3><svg><use href="#i-ex"/></svg>สูตรอาหาร</h3>
+      ข้าวเหนียวมูน ใช้ข้าวเหนียว : กะทิ = <span class="m">2 : 1</span> (ถ้วย) ถ้ามีข้าวเหนียว 5 ถ้วย ต้องใช้กะทิกี่ถ้วย<br>
+      <span class="m">2 : 1 = 5 : ?</span><br>2 × 2.5 = 5 → 1 × 2.5 = <span class="m hl">2.5 ถ้วย</span>
+    </div>
+    <div class="card ex">
+      <h3><svg><use href="#i-ex"/></svg>ราคาของ</h3>
+      มะม่วง 3 ผล ราคา 50 บาท ถ้าซื้อ 12 ผล ต้องจ่ายเงินกี่บาท<br>
+      <span class="m">3 : 50 = 12 : ?</span><br>3 × 4 = 12 → 50 × 4 = <span class="m hl">200 บาท</span>
+    </div>
+    <div class="card ex">
+      <h3><svg><use href="#i-ex"/></svg>มาตราส่วนแผนที่</h3>
+      มาตราส่วน <span class="m">1 : 500,000</span> (ระยะบนแผนที่ : ระยะจริง) ระยะบนแผนที่ 4 ซม.<br>
+      <span class="m">1 : 500,000 = 4 : 2,000,000</span><br>ระยะจริง 2,000,000 ซม. = <span class="m hl">20 กม.</span>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px">
+    <div class="card try">
+      <h3><svg><use href="#i-pen"/></svg>ลองทำ 1</h3>
+      ไข่เจียว ใช้ไข่ 3 ฟอง : น้ำปลา 1 ช้อนโต๊ะ ถ้าใช้ไข่ 9 ฟอง ต้องใช้น้ำปลากี่ช้อนโต๊ะ
+      <button class="reveal-btn">ดูเฉลย</button>
+      <div class="answer"><span class="m">3 : 1 = 9 : 3</span> (คูณ 3) → <b>3 ช้อนโต๊ะ</b></div>
+    </div>
+    <div class="card try">
+      <h3><svg><use href="#i-pen"/></svg>ลองทำ 2</h3>
+      แผนที่มาตราส่วน 1 : 200,000 วัดระยะทางได้ 7.5 ซม. ระยะทางจริงกี่กิโลเมตร
+      <button class="reveal-btn">ดูเฉลย</button>
+      <div class="answer"><span class="m">1 : 200,000 = 7.5 : 1,500,000</span> → 1,500,000 ซม. = <b>15 กม.</b></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:14px">จำไว้: 1 ม. = 100 ซม. และ 1 กม. = 100,000 ซม.</p>
+</section>
+
+<!-- ============ 8. ข้อผิดพลาดที่พบบ่อย ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">!</span>ระวังให้ดี</div>
+  <h2>ข้อผิดพลาดที่พบบ่อย</h2>
+  <div class="grid2">
+    <div class="mis">
+      <h3>1. สลับลำดับจำนวน</h3>
+      <div class="wrong"><b>✗</b> ชาย 18 คน หญิง 20 คน → หญิง : ชาย = 18 : 20</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> หญิง : ชาย = <span class="m">20 : 18</span> — เขียนตามลำดับที่โจทย์ถาม</div>
+    </div>
+    <div class="mis">
+      <h3>2. บวกแทนการคูณ</h3>
+      <div class="wrong"><b>✗</b> 2 : 3 = (2+2) : (3+2) = 4 : 5</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> ต้อง<b>คูณ</b>ด้วยจำนวนเดียวกัน 2 : 3 = <span class="m">4 : 6</span> (ตรวจ: 2×6 = 3×4)</div>
+    </div>
+    <div class="mis">
+      <h3>3. ลืมทำหน่วยให้ตรงกัน</h3>
+      <div class="wrong"><b>✗</b> เชือก 50 ซม. : 2 ม. = 50 : 2 = 25 : 1</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> 2 ม. = 200 ซม. → 50 : 200 = <span class="m">1 : 4</span></div>
+    </div>
+    <div class="mis">
+      <h3>4. รวมอัตราส่วนโดยไม่ทำตัวกลางให้เท่ากัน</h3>
+      <div class="wrong"><b>✗</b> a : b = 2 : 3, b : c = 4 : 5 → a : b : c = 2 : 3 : 5</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> ทำ b ให้เท่ากัน (ค.ร.น. = 12) → <span class="m">8 : 12 : 15</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. ควิซ ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">?</span>ทดสอบความเข้าใจ</div>
+  <h2 style="margin-bottom:14px">ควิซท้ายเรื่อง</h2>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<!-- ============ 10. สรุป ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">✓</span>สรุปท้ายเรื่อง</div>
+  <h2>สิ่งที่ได้เรียนวันนี้</h2>
+  <div class="sum">
+    <div class="card"><div class="ic" style="background:var(--primary)">a:b</div><div><b>อัตราส่วน</b> เปรียบเทียบปริมาณ เขียน a : b หรือ a/b ลำดับสำคัญ หน่วยต่างกันต้องเขียนหน่วยกำกับ</div></div>
+    <div class="card"><div class="ic" style="background:var(--second)">×÷</div><div><b>อัตราส่วนที่เท่ากัน</b> คูณหรือหารทั้งสองจำนวนด้วยจำนวนเดียวกัน (≠ 0) · อย่างต่ำ = หารด้วย ห.ร.ม.</div></div>
+    <div class="card"><div class="ic" style="background:var(--accent)">✕</div><div><b>คูณไขว้</b> a : b = c : d ก็ต่อเมื่อ a × d = b × c</div></div>
+    <div class="card"><div class="ic" style="background:var(--ink)">3</div><div><b>หลายจำนวน</b> ทำจำนวนที่ใช้ร่วมกันให้เท่ากันด้วย ค.ร.น. · <b>แบ่งปริมาณ</b> รวมส่วน → หาค่า 1 ส่วน → คูณ</div></div>
+  </div>
+  <p class="small" style="margin-top:18px">คาบถัดไป: สัดส่วน — การแก้สัดส่วนและการนำไปใช้</p>
+</section>
+
+<!-- ============ แถบล่าง ============ -->
+<div class="bar">
+  <div class="brand"><b>MNG</b> · Math New Gen &nbsp;|&nbsp; อัตราส่วน ม.1</div>
+  <div class="navs">
+    <button class="nbtn home" id="home" title="กลับหน้าแรก (สารบัญ)"><svg><use href="#i-home"/></svg><span>หน้าแรก</span></button>
+    <button class="nbtn" id="prev" title="ย้อนกลับ (←)"><svg><use href="#i-left"/></svg></button>
+    <span class="pnum" id="pnum">1 / 10</span>
+    <button class="nbtn" id="next" title="ถัดไป (→)"><svg><use href="#i-right"/></svg></button>
+    <button class="nbtn" id="fs" title="เต็มจอ (F)"><svg><use href="#i-full"/></svg></button>
+  </div>
+</div>
+<div class="progress" id="progress"></div>
+
+</div>
+</div>
+
+<script>
+/* ---------- การปรับขนาดเวที 16:9 ---------- */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- การเปลี่ยนสไลด์ ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('pnum').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('home').onclick=()=>go(0);
+document.getElementById('next').onclick=()=>go(cur+1);
+function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}
+document.getElementById('fs').onclick=toggleFS;
+addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.tagName==='INPUT'||t.tagName==='TEXTAREA'){ if(e.key==='Escape')t.blur(); return; }
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1);}
+  else if(e.key==='Home')go(0);
+  else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')toggleFS();
+});
+const h=parseInt(location.hash.slice(1));go(isNaN(h)?0:h-1);
+
+
+/* ---------- ลิงก์หัวข้อหน้าแรก ---------- */
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(+a.dataset.go);}));
+
+/* ---------- กันคำไทยขาดตอนขึ้นบรรทัดใหม่ ----------
+   คำ/วลีในรายการนี้จะไม่ถูกตัดกลางคำ ถ้าที่ไม่พอจะย้ายลงบรรทัดใหม่ทั้งคำ */
+const KEEP=['อัตราส่วนอย่างต่ำ','อัตราส่วนที่เท่ากัน','อัตราส่วน','มาตราส่วน','สัดส่วน','จำนวนแรก','จำนวนหลัง','จำนวนส่วน',
+ 'จำนวนเดียวกัน','จำนวนนับ','จำนวนเท่า','ทั้งหมด','ทั้งห้อง','ทั้งสอง','ทั้งคู่','ห.ร.ม.','ค.ร.น.','นักเรียนหญิง','นักเรียนชาย','นักเรียน',
+ 'ห้องเรียน','ปูนซีเมนต์','ข้าวเหนียวมูน','ข้าวเหนียว','น้ำมะพร้าว','ไข่เจียว','ไข่ไก่','กล้วยทอด','ชาเย็น','ใบชา','น้ำปลา','มะม่วง',
+ 'มิลลิลิตร','กิโลเมตร','เซนติเมตร','ช้อนโต๊ะ','ระยะทางจริง','ระยะทาง','ระยะจริง','บนแผนที่','แผนที่','ตัวอย่าง','ลองทำ','หลักการ','ขั้นตอน',
+ 'คูณไขว้','การคูณ','การหาร','การบวก','ตรวจสอบ','เท่ากัน','ไม่เท่ากัน','ไม่ใช่','ตัวกลาง','ตัวที่ซ้ำกัน','ใช้ร่วมกัน','ข้อผิดพลาด','พบบ่อย',
+ 'ลำดับ','หน่วย','ปริมาณ','เปรียบเทียบ','ชีวิตประจำวัน','โจทย์ปัญหา','โจทย์','ถูกต้อง','คำตอบ','เฉลย','แต่ละแก้ว','แก้วที่สอง','แก้วแรก','แต่ละคน','แต่ละ','ระยะบนแผนที่','เท่าไร','กี่บาท','กี่ถ้วย','อีกจำนวน','ค่าเดียวกัน'];
+const KEEP_RE=new RegExp('('+KEEP.sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+function protectWords(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    const p=n.parentElement; if(!p||p.closest('script,style,svg,.nw,.m,input,button.opt .lt'))return NodeFilter.FILTER_REJECT;
+    if(/flex|grid/.test(getComputedStyle(p).display))return NodeFilter.FILTER_REJECT; // ป้ายสั้นในกล่อง flex ไม่ต้องห่อ (กันช่องว่างแปลกๆ)
+    return /\S/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    // ผูกเครื่องหมาย : = × ÷ + กับคำข้างเคียง ไม่ให้ไปอยู่ต้นบรรทัดโดดๆ
+    let t=n.nodeValue.replace(/ ([:=×÷+→]) /g,'\u00A0$1\u00A0')
+      .replace(/(\d) (?=[\u0E00-\u0E7F(])/g,'$1\u00A0');   // ตัวเลขติดกับหน่วย เช่น 1 ส่วน, 12 ผล
+    const html=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(KEEP_RE,'<span class="nw">$1</span>');
+    if(html===t&&t===n.nodeValue)return;
+    const span=document.createElement('span');span.innerHTML=html;
+    n.replaceWith(...span.childNodes);
+  });
+}
+slides.forEach(protectWords);
+
+/* ---------- ปุ่มดูเฉลย ---------- */
+document.querySelectorAll('.reveal-btn').forEach(b=>{
+  b.onclick=()=>{const a=b.nextElementSibling;const on=a.classList.toggle('show');
+    if(!b.dataset.t)b.dataset.t=b.textContent; b.textContent=on?'ซ่อน':b.dataset.t;};
+});
+
+/* ---------- ตัวช่วยคณิต ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const fmt=x=>(Math.round(x*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2});
+const decs=s=>{s=String(s).trim();const i=s.indexOf('.');return i<0?0:s.length-i-1;};
+const num=id=>document.getElementById(id).value.trim();
+
+/* ---------- เส้นจำนวนคู่ ---------- */
+const nlSvg=document.getElementById('nl');
+function drawNL(){
+  const a=+nlA.value,b=+nlB.value,k=+nlK.value;
+  nlAv.textContent=a;nlBv.textContent=b;nlKv.textContent=k;
+  const N=6,x0=40,w=560,yT=82,yB=162,X=i=>x0+i*w/N;
+  let s=`<g font-family="Prompt" text-anchor="middle">`;
+  s+=`<text x="${x0-10}" y="20" text-anchor="start" font-size="18" fill="var(--primary)" font-weight="600">ใบชา (ช้อน)</text>`;
+  s+=`<text x="${x0-10}" y="244" text-anchor="start" font-size="18" fill="var(--second)" font-weight="600">น้ำ (แก้ว)</text>`;
+  s+=`<line x1="${X(k)}" y1="${yT}" x2="${X(k)}" y2="${yB}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 5"/>`;
+  s+=`<rect x="${X(k)-26}" y="${(yT+yB)/2-15}" width="52" height="30" rx="15" fill="var(--accent)"/>`;
+  s+=`<text x="${X(k)}" y="${(yT+yB)/2+7}" font-size="18" fill="#fff" font-weight="600">×${k}</text>`;
+  s+=`<line x1="${x0}" y1="${yT}" x2="${x0+w+20}" y2="${yT}" stroke="#C9CCE0" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<line x1="${x0}" y1="${yB}" x2="${x0+w+20}" y2="${yB}" stroke="#C9CCE0" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<line x1="${x0}" y1="${yT}" x2="${X(k)}" y2="${yT}" stroke="var(--primary)" stroke-width="7" stroke-linecap="round"/>`;
+  s+=`<line x1="${x0}" y1="${yB}" x2="${X(k)}" y2="${yB}" stroke="var(--second)" stroke-width="7" stroke-linecap="round"/>`;
+  for(let i=0;i<=N;i++){
+    const on=i===k;
+    s+=`<line x1="${X(i)}" y1="${yT-10}" x2="${X(i)}" y2="${yT+10}" stroke="#1C2140" stroke-width="2"/>`;
+    s+=`<line x1="${X(i)}" y1="${yB-10}" x2="${X(i)}" y2="${yB+10}" stroke="#1C2140" stroke-width="2"/>`;
+    s+=`<text x="${X(i)}" y="${yT-22}" font-size="${on?30:22}" font-weight="${on?700:500}" fill="${on?'var(--primary)':'#1C2140'}">${a*i}</text>`;
+    s+=`<text x="${X(i)}" y="${yB+42}" font-size="${on?30:22}" font-weight="${on?700:500}" fill="${on?'var(--second)':'#1C2140'}">${b*i}</text>`;
+  }
+  s+=`<circle cx="${X(k)}" cy="${yT}" r="10" fill="var(--primary)"/><circle cx="${X(k)}" cy="${yB}" r="10" fill="var(--second)"/></g>`;
+  nlSvg.innerHTML=s;
+  nlOut.innerHTML=`<span style="color:var(--primary)">${a}</span> : <span style="color:var(--second)">${b}</span> = <span style="color:var(--primary)">${a*k}</span> : <span style="color:var(--second)">${b*k}</span> <span style="font-size:22px;color:var(--muted)">(คูณด้วย ${k})</span>`;
+}
+['nlA','nlB','nlK'].forEach(id=>document.getElementById(id).addEventListener('input',drawNL));
+drawNL();
+
+/* ---------- ตัวคำนวณ ---------- */
+const out=document.getElementById('calcOut');
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.getElementById('tab-simp').style.display=t.dataset.tab==='simp'?'':'none';
+  document.getElementById('tab-check').style.display=t.dataset.tab==='check'?'':'none';
+  t.dataset.tab==='simp'?simplify():check();
+});
+function bad(msg){out.innerHTML=`<div class="result no">${msg}</div>`;}
+function simplify(){
+  const sa=num('sA'),sb=num('sB'),a=parseFloat(sa),b=parseFloat(sb);
+  if(!(a>0&&b>0)||isNaN(+sa)||isNaN(+sb))return bad('กรอกจำนวนที่มากกว่า 0 ทั้งสองช่อง');
+  const d=Math.max(decs(sa),decs(sb)),m=10**d;
+  const A=Math.round(a*m),B=Math.round(b*m),g=gcd(A,B);
+  let st='<ol>';
+  if(d>0)st+=`<li>มีทศนิยม → คูณทั้งสองจำนวนด้วย ${m.toLocaleString()} : <span class="m">${A} : ${B}</span></li>`;
+  if(g>1){st+=`<li>ห.ร.ม. ของ ${A} และ ${B} คือ <b>${g}</b></li>`;
+          st+=`<li>หารทั้งสองจำนวนด้วย ${g} : <span class="m">${A}÷${g} : ${B}÷${g}</span></li>`;}
+  else st+=`<li>ห.ร.ม. ของ ${A} และ ${B} คือ 1 → ทำให้ต่ำกว่านี้ไม่ได้แล้ว</li>`;
+  st+=`</ol><div class="result ok">${sa} : ${sb} = ${A/g} : ${B/g}</div>`;
+  out.innerHTML=st;protectWords(out);
+}
+function check(){
+  const v=['cA','cB','cC','cD'].map(num),n=v.map(parseFloat);
+  if(n.some(x=>!(x>0))||v.some(x=>isNaN(+x)))return bad('กรอกจำนวนที่มากกว่า 0 ให้ครบทั้ง 4 ช่อง');
+  const p1=n[0]*n[3],p2=n[1]*n[2],eq=Math.abs(p1-p2)<1e-9;
+  out.innerHTML=`<ol><li>จำนวนแรกของอัตราส่วนแรก × จำนวนหลังของอัตราส่วนหลัง: <span class="m">${v[0]} × ${v[3]} = ${fmt(p1)}</span></li>
+  <li>จำนวนหลังของอัตราส่วนแรก × จำนวนแรกของอัตราส่วนหลัง: <span class="m">${v[1]} × ${v[2]} = ${fmt(p2)}</span></li></ol>
+  <div class="result ${eq?'ok':'no'}">${fmt(p1)} ${eq?'=':'≠'} ${fmt(p2)} → ${v[0]} : ${v[1]} ${eq?'เท่ากับ':'ไม่เท่ากับ'} ${v[2]} : ${v[3]}</div>`;
+}
+document.getElementById('sGo').onclick=simplify;
+document.getElementById('cGo').onclick=check;
+['sA','sB'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')simplify();}));
+['cA','cB','cC','cD'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+simplify();
+
+/* ---------- แถบบาร์ ---------- */
+function drawTape(){
+  const T=parseFloat(num('tT')),parts=[num('tA'),num('tB'),num('tC')].map(x=>x===''?0:parseFloat(x));
+  const rowsEl=document.getElementById('tapeRows'),stEl=document.getElementById('tapeSteps');
+  const names=['คนที่ 1','คนที่ 2','คนที่ 3'],cols=['var(--primary)','var(--second)','var(--accent)'];
+  if(!(T>0)||parts.some(p=>isNaN(p)||p<0||p%1!==0)||parts[0]<1||parts[1]<1){
+    rowsEl.innerHTML='';stEl.innerHTML='<span class="result no">กรอกปริมาณทั้งหมด และอัตราส่วนเป็นจำนวนนับ</span>';return;}
+  const S=parts.reduce((x,y)=>x+y,0);
+  if(S>30){rowsEl.innerHTML='';stEl.innerHTML='<span class="result no">ใช้จำนวนส่วนรวมไม่เกิน 30 ส่วน</span>';return;}
+  const per=T/S,maxP=Math.max(...parts);
+  rowsEl.innerHTML=parts.map((p,i)=>!p?'':`<div class="tape-row"><span class="lab" style="color:${cols[i]}">${names[i]}</span>
+     <div class="tape">${Array.from({length:p},()=>`<div class="unit" style="background:${cols[i]};width:${100/maxP}%">${maxP<=6?fmt(per):''}</div>`).join('')}${Array.from({length:maxP-p},()=>`<div style="width:${100/maxP}%"></div>`).join('')}</div>
+     <span class="val">${fmt(p*per)}</span></div>`).join('');
+  const used=parts.filter(p=>p);
+  stEl.innerHTML=`① รวม ${used.join(' + ')} = <b>${S}</b> ส่วน &nbsp; ② 1 ส่วน = ${fmt(T)} ÷ ${S} = <b>${fmt(per)}</b><br>③ ${parts.map((p,i)=>p?`${names[i]} ${p} × ${fmt(per)} = <b>${fmt(p*per)}</b>`:'').filter(Boolean).join(' · ')}`;
+}
+['tT','tA','tB','tC'].forEach(id=>document.getElementById(id).addEventListener('input',drawTape));
+drawTape();
+
+/* ---------- ควิซ ---------- */
+const Q=[
+ {t:'mc',q:'ห้องเรียนมีนักเรียนชาย 12 คน หญิง 16 คน อัตราส่วนอย่างต่ำของ <b>นักเรียนหญิง : นักเรียนชาย</b> คือข้อใด',
+  o:['3 : 4','4 : 3','12 : 16','16 : 28'],a:1,
+  e:'หญิง : ชาย = 16 : 12 หารด้วย ห.ร.ม. 4 ได้ 4 : 3 (ระวังลำดับ — 3 : 4 คือ ชาย : หญิง)'},
+ {t:'fill',q:'เติมจำนวนในช่องว่าง &nbsp; <span class="m">3 : 7 = 12 : ___</span>',a:['28'],
+  e:'3 × 4 = 12 จึงต้องคูณ 7 ด้วย 4 เช่นกัน ได้ 7 × 4 = 28'},
+ {t:'mc',q:'ข้อใด<b>ไม่</b>เท่ากับอัตราส่วน 6 : 9',o:['2 : 3','12 : 18','8 : 11','18 : 27'],a:2,
+  e:'คูณไขว้ 6 × 11 = 66 แต่ 9 × 8 = 72 ไม่เท่ากัน (8 : 11 ได้จากการบวก 2 ไม่ใช่การคูณ)'},
+ {t:'fill',q:'เขียน <span class="m">45 : 60</span> ให้เป็นอัตราส่วนอย่างต่ำ <span class="small">(ตอบในรูป a:b)</span>',a:['3:4'],
+  e:'ห.ร.ม. ของ 45 และ 60 คือ 15 → 45 ÷ 15 : 60 ÷ 15 = 3 : 4'},
+ {t:'mc',q:'ถ้า a : b = 2 : 3 และ b : c = 4 : 5 แล้ว a : b : c เท่ากับข้อใด',o:['2 : 3 : 5','8 : 12 : 15','2 : 12 : 5','6 : 9 : 15'],a:1,
+  e:'ทำ b ให้เท่ากันด้วย ค.ร.น. ของ 3 และ 4 คือ 12 → 2 : 3 = 8 : 12 และ 4 : 5 = 12 : 15 จึงได้ 8 : 12 : 15'},
+ {t:'fill',q:'แบ่งเงิน 800 บาท ให้สองคนในอัตราส่วน 3 : 5 คนที่ได้<b>มากกว่า</b>ได้เงินกี่บาท',a:['500'],
+  e:'รวม 8 ส่วน → 1 ส่วน = 800 ÷ 8 = 100 บาท → คนที่ได้ 5 ส่วน ได้ 5 × 100 = 500 บาท'},
+ {t:'mc',q:'ส้ม 4 ผล ราคา 30 บาท ถ้าซื้อส้ม 10 ผล ต้องจ่ายเงินกี่บาท',o:['60 บาท','75 บาท','80 บาท','120 บาท'],a:1,
+  e:'4 : 30 = 10 : ? → 4 × 2.5 = 10 จึงได้ 30 × 2.5 = 75 บาท'},
+ {t:'fill',q:'แผนที่มาตราส่วน 1 : 100,000 วัดระยะทางได้ 6 ซม. ระยะทางจริงกี่<b>กิโลเมตร</b>',a:['6'],
+  e:'1 : 100,000 = 6 : 600,000 → 600,000 ซม. = 6 กม. (1 กม. = 100,000 ซม.)'}
+];
+let qi=0,score=0,res=[];
+const qz=document.getElementById('quiz');
+const norm=s=>String(s).replace(/\s|,|บาท|กม\.?|กิโลเมตร/g,'').replace(/[：∶]/g,':');
+function renderQ(){
+  if(qi>=Q.length)return renderScore();
+  const q=Q[qi];
+  let html=`<div class="qhead"><span>ข้อ ${qi+1} จาก ${Q.length}</span><div class="dots">${Q.map((_,i)=>`<span class="${res[i]===true?'ok':res[i]===false?'no':i===qi?'cur':''}"></span>`).join('')}</div><span id="qsc">คะแนน ${score}</span></div>
+  <div class="qtext"><span class="qtype">${q.t==='mc'?'เลือกตอบ':'เติมคำตอบ'}</span>${q.q}</div>`;
+  if(q.t==='mc')html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="lt">${'กขคง'[i]}</span>${o}</button>`).join('')}</div>`;
+  else html+=`<div class="fill"><input id="qin" placeholder="พิมพ์คำตอบ" autocomplete="off"><button class="btn" id="qchk">ตรวจคำตอบ</button></div>`;
+  html+=`<div class="fb" id="qfb"></div><div class="qnav"><button class="btn" id="qnext" style="display:none">${qi===Q.length-1?'ดูคะแนน':'ข้อถัดไป →'}</button></div>`;
+  qz.innerHTML=html;
+  if(q.t==='mc')qz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i===q.a,b));
+  else{const inp=document.getElementById('qin');
+    const go=()=>{if(!inp.value.trim())return;const v=norm(inp.value);answer(q.a.some(a=>norm(a)===v||(!isNaN(parseFloat(v))&&!v.includes(':')&&parseFloat(v)===parseFloat(a))));};
+    document.getElementById('qchk').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});}
+  document.getElementById('qnext').onclick=()=>{qi++;renderQ();};
+  protectWords(qz);
+}
+function answer(ok,btn){
+  const q=Q[qi];res[qi]=ok;if(ok)score++;
+  if(q.t==='mc'){qz.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('ok');});if(!ok)btn.classList.add('no');}
+  else{document.getElementById('qin').disabled=true;document.getElementById('qchk').disabled=true;}
+  const fb=document.getElementById('qfb');
+  fb.className='fb show '+(ok?'ok':'no');
+  fb.innerHTML=`<b>${ok?'✓ ถูกต้อง!':'✗ ยังไม่ถูก'}</b>${!ok&&q.t==='fill'?` คำตอบคือ <b>${q.a[0]}</b>`:''}<br>${q.e}`;
+  document.getElementById('qnext').style.display='';
+  document.getElementById("qsc").textContent='คะแนน '+score;
+  qz.querySelectorAll('.dots span')[qi].className=ok?'ok':'no';
+  protectWords(fb);
+}
+function renderScore(){
+  const msg=score===8?'ยอดเยี่ยม! เข้าใจอัตราส่วนครบทุกเรื่อง':score>=6?'เก่งมาก! ทบทวนข้อที่พลาดอีกนิด':score>=4?'ผ่านครึ่งทางแล้ว ลองย้อนดูสไลด์อีกครั้ง':'ไม่เป็นไร ทบทวนเนื้อหาแล้วลองใหม่นะ';
+  qz.innerHTML=`<div class="score"><div class="dots">${res.map(r=>`<span class="${r?'ok':'no'}"></span>`).join('')}</div>
+   <div class="big">${score}<span style="font-size:60px;color:var(--muted)"> / ${Q.length}</span></div><p>${msg}</p>
+   <button class="btn" id="qre">ทำควิซใหม่</button></div>`;
+  document.getElementById('qre').onclick=()=>{qi=0;score=0;res=[];renderQ();};
+}
+renderQ();
+</script>
+</body>
+</html>

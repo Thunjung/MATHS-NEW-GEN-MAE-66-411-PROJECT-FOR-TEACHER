@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สถิติ (1) · คณิตศาสตร์ ม.1 · MNG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   สีหลัก — ตรงตามระบบสีของ MNG
+   ========================================================= */
+:root{
+  --primary:#4F46E5;      /* Indigo */
+  --primary-soft:#EEF0FF;
+  --second:#0EA5A4;       /* Teal */
+  --second-soft:#E3F7F6;
+  --accent:#F59E0B;       /* Amber */
+  --accent-soft:#FFF4DE;
+  --pink:#EC4899;         /* Pink */
+  --pink-soft:#FCE7F3;
+  --ink:#1C2140;
+  --muted:#636A8C;
+  --bg:#FAFAFD;
+  --card:#FFFFFF;
+  --line:#E3E5F0;
+  --good:#16A34A; --good-soft:#E6F7EC;
+  --bad:#DC2626;  --bad-soft:#FDECEC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#151830;font-family:'Sarabun','Loma',sans-serif;color:var(--ink);user-select:none}
+button,input{font-family:inherit}
+.deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{width:1600px;height:900px;flex:none;position:relative;background:var(--bg);overflow:hidden;transform-origin:center center}
+.stage::before{content:"";position:absolute;width:540px;height:540px;border-radius:50%;background:var(--primary-soft);right:-210px;top:-230px;opacity:.75;pointer-events:none}
+.stage::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:var(--accent-soft);left:-140px;bottom:-160px;opacity:.85;pointer-events:none}
+
+.slide{position:absolute;inset:0;padding:48px 80px 88px;display:none;flex-direction:column;z-index:1}
+.slide.active{display:flex;animation:fadeIn .38s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{transform:scale(0.3);opacity:0}75%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+
+h1,h2,h3,.prompt{font-family:'Prompt','Loma',sans-serif}
+.kicker{display:flex;align-items:center;gap:12px;font-family:'Prompt';font-weight:500;font-size:21px;color:var(--primary);margin-bottom:4px}
+.kicker .num{background:var(--primary);color:#fff;border-radius:10px;padding:2px 12px;font-size:19px}
+h2{font-size:42px;font-weight:600;margin:0 0 14px;line-height:1.18}
+p{margin:0}
+.body{font-size:25px;line-height:1.52}
+
+.cols{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px 22px;font-size:22px;line-height:1.48}
+.card h3{margin:0 0 5px;font-size:21px;font-weight:600;display:flex;align-items:center;gap:9px}
+.card h3 svg{width:24px;height:24px;flex:none}
+.def{background:var(--primary-soft);border-color:transparent;border-left:7px solid var(--primary)}
+.def h3{color:var(--primary)}
+.ex h3{color:var(--second)}
+.try{background:var(--accent-soft);border-color:transparent;border-left:7px solid var(--accent)}
+.try h3{color:#B45309}
+.m{font-family:'Prompt';font-weight:600;white-space:nowrap}
+.hl{color:var(--primary);font-weight:700}
+.hl2{color:var(--second);font-weight:700}
+.hl3{color:#C2410C;font-weight:700}
+.hl4{color:var(--pink);font-weight:700}
+.small{font-size:19px;color:var(--muted)}
+ul.clean{margin:4px 0 0;padding-left:24px}
+ul.clean li{margin:2px 0}
+
+.reveal-btn{margin-top:8px;border:none;background:var(--accent);color:#fff;font-size:18px;font-weight:600;padding:5px 16px;border-radius:999px;cursor:pointer;font-family:'Prompt';transition:transform .15s,filter .15s}
+.reveal-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.answer{display:none;margin-top:8px;padding:8px 14px;background:#fff;border-radius:12px;border:1.5px dashed var(--accent);font-size:20px}
+.answer.show{display:block;animation:fadeIn .28s}
+
+/* Interactive Panel */
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:18px 22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px -18px rgba(40,40,100,.35);min-height:0}
+.panel-title{font-family:'Prompt';font-weight:600;font-size:22px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-title .live{font-size:14px;background:var(--good-soft);color:var(--good);padding:3px 12px;border-radius:999px;font-weight:600;white-space:nowrap}
+.ctrl{display:grid;grid-template-columns:100px 1fr 70px;align-items:center;gap:10px;font-size:19px}
+.ctrl b{font-family:'Prompt';font-size:20px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--primary);height:24px;cursor:pointer}
+.readout{font-family:'Prompt';font-size:20px;font-weight:600;text-align:center;padding:8px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}
+.btn{border:none;background:var(--primary);color:#fff;font-size:18px;font-weight:600;padding:7px 16px;border-radius:12px;cursor:pointer;font-family:'Prompt';transition:all .18s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn.ghost{background:var(--primary-soft);color:var(--primary)}
+.btn.sec{background:var(--second-soft);color:var(--second)}
+.btn.amb{background:var(--accent-soft);color:#B45309}
+.btn.sm{font-size:16px;padding:5px 12px;border-radius:10px}
+.btn.active-pill{background:var(--primary);color:#fff;box-shadow:0 4px 12px -4px rgba(79,70,229,.5)}
+.tabs{display:flex;gap:8px;background:var(--bg);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tab{flex:1;border:none;padding:8px 10px;border-radius:10px;font-size:18px;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);font-family:'Prompt';transition:all .2s}
+.tab.on{background:var(--primary);color:#fff;box-shadow:0 3px 10px -3px rgba(79,70,229,.45)}
+.steps{font-size:19.5px;line-height:1.5;background:var(--bg);border-radius:14px;padding:9px 14px;border:1px solid var(--line)}
+.result{font-family:'Prompt';font-weight:600;font-size:22px;margin-top:4px}
+.result.ok{color:var(--good)} .result.no{color:var(--bad)}
+
+/* Floating SVG Tooltip */
+.chart-tip{position:fixed;pointer-events:none;background:rgba(28,33,64,0.95);color:#fff;padding:8px 14px;border-radius:12px;font-family:'Prompt';font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,0.22);z-index:999;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;white-space:nowrap}
+.chart-tip.show{opacity:1;transform:translateY(0)}
+
+/* Slide 1: Title */
+.title-wrap{flex:1;display:grid;grid-template-columns:1.18fr 1.02fr;align-items:center;gap:36px}
+.title-wrap h1{font-size:108px;font-weight:700;margin:0;line-height:1.08;color:var(--ink)}
+.title-wrap h1 span{color:var(--primary)}
+.pill{display:inline-block;font-family:'Prompt';font-size:21px;padding:6px 18px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:500;margin-right:10px;margin-bottom:10px}
+.pill.alt{background:var(--accent-soft);color:#B45309}
+.agenda{display:grid;grid-template-columns:1fr;justify-content:start;gap:10px;margin-top:20px;font-size:23px}
+.agenda a{display:flex;gap:14px;align-items:center;color:var(--ink);text-decoration:none;padding:8px 16px 8px 8px;margin-left:-8px;border-radius:14px;transition:background .2s,color .2s;width:fit-content}
+.agenda a:hover{background:var(--primary-soft);color:var(--primary)}
+.agenda a:hover i{background:var(--primary)}
+.agenda a::after{content:"→";margin-left:4px;opacity:0;transition:opacity .2s;color:var(--primary);font-family:Prompt}
+.agenda a:hover::after{opacity:1}
+.agenda-hint{margin-top:14px;font-size:18px;color:var(--muted)}
+.agenda i{font-style:normal;font-family:'Prompt';font-weight:600;width:38px;height:38px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+
+/* Vote / Stepper Controls */
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vote-box{background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vote-name{display:flex;align-items:center;gap:8px;font-family:'Prompt';font-weight:600;font-size:18px}
+.dot-c{width:13px;height:13px;border-radius:4px;flex:none}
+.v-ctrl{display:flex;align-items:center;gap:6px}
+.v-btn{width:30px;height:30px;border-radius:8px;border:none;background:var(--primary-soft);color:var(--primary);font-family:'Prompt';font-size:20px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:all .15s}
+.v-btn:hover{background:var(--primary);color:#fff}
+.v-num{font-family:'Prompt';font-size:20px;font-weight:700;min-width:28px;text-align:center}
+
+/* Slide 6: Pie table */
+.pie-tbl{width:100%;border-collapse:collapse;font-size:18px}
+.pie-tbl th{background:var(--primary-soft);color:var(--primary);font-family:'Prompt';font-weight:600;padding:7px 8px;text-align:center}
+.pie-tbl th:first-child,.pie-tbl td:first-child{text-align:left}
+.pie-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;font-family:'Prompt'}
+.pie-tbl tr.active-row{background:var(--accent-soft)}
+
+/* Slide 7: Mini chart picker table */
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:18.5px;background:#fff;border-radius:14px;overflow:hidden}
+.cmp-tbl th{background:var(--primary);color:#fff;font-family:'Prompt';font-weight:600;padding:8px 10px;text-align:left}
+.cmp-tbl td{padding:8px 10px;border-bottom:1px solid var(--line)}
+
+/* Mistakes */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+.mis{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px 22px;font-size:21px;line-height:1.45;display:flex;flex-direction:column;gap:8px}
+.mis h3{margin:0;font-size:23px;font-weight:600}
+.wrong{background:var(--bad-soft);border-radius:12px;padding:8px 14px}
+.wrong b{color:var(--bad)}
+.right{background:var(--good-soft);border-radius:12px;padding:8px 14px;display:none}
+.right.show{display:block;animation:fadeIn .3s}
+.right b{color:var(--good)}
+.mis .reveal-btn{align-self:flex-start;background:var(--good)}
+
+/* Quiz */
+.quiz{flex:1;display:flex;flex-direction:column;gap:14px;max-width:1220px;width:100%;margin:0 auto;min-height:0}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-family:'Prompt';font-size:21px;color:var(--muted)}
+.dots{display:flex;gap:8px}
+.dots span{width:18px;height:18px;border-radius:50%;background:var(--line);transition:all .2s}
+.dots span.cur{background:var(--primary);transform:scale(1.18)}
+.dots span.ok{background:var(--good)} .dots span.no{background:var(--bad)}
+.qbody{display:grid;grid-template-columns:1fr;gap:14px}
+.qbody.has-vis{grid-template-columns:1.25fr 0.85fr;align-items:center}
+.qtext{font-size:28px;font-weight:600;line-height:1.45;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px 24px}
+.qvis{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:12px;display:flex;align-items:center;justify-content:center}
+.qtype{font-size:17px;font-family:'Prompt';color:var(--primary);display:block;margin-bottom:4px;font-weight:500}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 18px;font-size:24px;text-align:left;cursor:pointer;font-family:'Prompt';display:flex;gap:14px;align-items:center;color:var(--ink);transition:all .15s}
+.opt:hover:not(:disabled){border-color:var(--primary);background:var(--primary-soft)}
+.opt .lt{width:38px;height:38px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:600;flex:none;font-size:20px}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.fill{display:flex;gap:14px;align-items:center}
+.fill input{width:260px;font-size:28px;padding:9px 16px;border:2px solid var(--line);border-radius:14px;font-family:'Prompt';text-align:center}
+.fill input:focus{outline:none;border-color:var(--primary)}
+.fb{display:none;border-radius:16px;padding:12px 20px;font-size:21px;line-height:1.45}
+.fb.show{display:block;animation:fadeIn .3s}
+.fb.ok{background:var(--good-soft);border-left:7px solid var(--good)}
+.fb.no{background:var(--bad-soft);border-left:7px solid var(--bad)}
+.fb b{font-family:'Prompt'}
+.qnav{display:flex;justify-content:flex-end}
+.score{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.score .big{font-family:'Prompt';font-size:132px;font-weight:700;color:var(--primary);line-height:1}
+.score p{font-size:28px}
+
+/* Summary */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+.sum .card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;font-size:22px}
+.sum-top{display:flex;gap:18px;align-items:flex-start}
+.sum .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;font-family:'Prompt';font-weight:700;font-size:22px;color:#fff}
+
+/* Thai Word Wrap Protection */
+.slide{line-break:strict;overflow-wrap:normal;word-break:normal}
+.card,.mis,.qtext,.fb,.steps,.answer,.body,p,li{text-wrap:pretty}
+h2{text-wrap:balance}
+.nw{white-space:nowrap}
+
+/* Bottom Navigation Bar */
+.bar{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;z-index:5;font-family:'Prompt'}
+.brand{font-size:18px;color:var(--muted);font-weight:500}
+.brand b{color:var(--primary)}
+.navs{display:flex;align-items:center;gap:12px}
+.nbtn{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:all .15s}
+.nbtn:hover{border-color:var(--primary);color:var(--primary)}
+.nbtn svg{width:22px;height:22px}
+.nbtn.home{width:auto;display:flex;gap:8px;padding:0 16px;font-family:Prompt;font-size:18px;margin-right:10px}
+.nbtn.home span{white-space:nowrap}
+.pnum{font-size:20px;min-width:74px;text-align:center;color:var(--muted)}
+.progress{position:absolute;left:0;bottom:0;height:6px;background:var(--primary);transition:width .35s;z-index:6}
+
+/* SVG transitions */
+svg rect, svg circle, svg path, svg line { transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.no-trans { transition: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Tooltip ลอยสำหรับชี้ดูค่าบนกราฟ -->
+<div class="chart-tip" id="chartTip"></div>
+
+<!-- ชุดไอคอน SVG -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- ============ 1. ปก ============ -->
+<section class="slide">
+  <div class="title-wrap">
+    <div>
+      <span class="pill">คณิตศาสตร์ ม.1 ภาคเรียนที่ 2</span><span class="pill alt">ตัวชี้วัด ค 3.1 ม.1/1</span>
+      <h1>สถิติ <span>(1)</span></h1>
+      <p class="body" style="color:var(--muted);font-size:26px">หนังสือเรียนรายวิชาพื้นฐาน สสวท. ม.1 เล่ม 2</p>
+      <div class="agenda">
+        <a href="#2" data-go="1"><i>1</i>คำถามทางสถิติและการเก็บรวบรวมข้อมูล</a>
+        <a href="#3" data-go="2"><i>2</i>แผนภูมิรูปภาพและแผนภูมิแท่งเปรียบเทียบ</a>
+        <a href="#5" data-go="4"><i>3</i>กราฟเส้นและการวิเคราะห์แนวโน้ม</a>
+        <a href="#6" data-go="5"><i>4</i>แผนภูมิรูปวงกลมและสตูดิโอแปลงร่างกราฟ</a>
+      </div>
+      <p class="agenda-hint">คลิกหัวข้อเพื่อไปยังเนื้อหา · กดปุ่ม “หน้าแรก” มุมขวาล่างเพื่อกลับมาที่นี่</p>
+    </div>
+    <!-- Mini Interactive Chart Preview -->
+    <div class="panel" style="padding:24px;border-radius:30px">
+      <div class="panel-title">
+        <span>ตัวอย่างการนำเสนอข้อมูล</span>
+        <span class="live">กดสลับกราฟได้</span>
+      </div>
+      <div class="tabs" id="coverTabs">
+        <button class="tab on" data-cmode="bar">แผนภูมิแท่ง</button>
+        <button class="tab" data-cmode="line">กราฟเส้น</button>
+        <button class="tab" data-cmode="pie">แผนภูมิวงกลม</button>
+      </div>
+      <svg id="coverSvg" viewBox="0 0 500 290" width="100%"></svg>
+      <div class="readout" id="coverCaption" style="font-size:19px">
+        แผนภูมิแท่ง: เปรียบเทียบปริมาณข้อมูลแต่ละกลุ่มได้ชัดเจน
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. คำถามทางสถิติ & Dot Plot Simulator ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">01</span>คำถามทางสถิติและการเก็บรวบรวมข้อมูล</div>
+  <h2>คำถามทางสถิติ ต้องคาดการณ์คำตอบที่หลากหลายได้</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>นิยามคำถามทางสถิติ vs คำถามทั่วไป</h3>
+        <ul class="clean">
+          <li><b>คำถามทางสถิติ:</b> เก็บรวบรวมข้อมูลจากกลุ่มเป้าหมาย โดย<b>คาดการณ์ได้ว่าคำตอบจะมีความหลากหลาย</b> ไม่ใช่คำตอบเดียวตายตัว</li>
+          <li><b>คำถามทั่วไป:</b> มีคำตอบที่ถูกต้องเพียงคำตอบเดียวแน่นอน</li>
+        </ul>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ประเภทของข้อมูล</h3>
+        <b class="hl">ข้อมูลเชิงปริมาณ:</b> วัดค่าหรือนับเป็นตัวเลขนำมาบวกลบได้ เช่น ส่วนสูง น้ำหนัก คะแนนสอบ<br>
+        <b class="hl2">ข้อมูลเชิงคุณภาพ:</b> บอกลักษณะ กลุ่ม หรือประเภท เช่น สีที่ชอบ เมนูอาหาร ยานพาหนะ
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        ข้อใดเป็นคำถามทางสถิติ: (ก) เดือนนี้มีกี่วัน หรือ (ข) เพื่อนในห้องใช้เวลาเดินทางมาโรงเรียนคนละกี่นาที
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">ตอบ <b>(ข)</b> เพราะต้องสอบถามเพื่อนหลายคนและได้เวลาที่หลากหลาย (เป็นข้อมูลเชิงปริมาณ)</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">
+          <span>เครื่องสแกนคำถามทางสถิติ (Dot Plot)</span>
+          <span class="live">คลิกเลือกคำถาม</span>
+        </div>
+        <div id="sqBtns" style="display:flex;flex-direction:column;gap:6px"></div>
+        <svg id="dotSvg" viewBox="0 0 640 210" width="100%"></svg>
+        <div class="steps" id="dotResult" style="min-height:68px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. แผนภูมิรูปภาพ (Interactive Pictogram Builder) ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">02</span>แผนภูมิรูปภาพ (Pictogram)</div>
+  <h2>ใช้รูปภาพแทนปริมาณข้อมูล ต้องดู “ข้อกำหนด” เสมอ</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>หลักการอ่านและสร้างแผนภูมิรูปภาพ</h3>
+        <ul class="clean">
+          <li>กำหนดให้รูปภาพ 1 รูป แทนจำนวนสิ่งของกี่หน่วย เช่น <span class="m hl">1 รูป = 2 เล่ม</span> หรือ <span class="m hl">1 รูป = 10 เล่ม</span></li>
+          <li>หากข้อมูลไม่เต็มหน่วย สามารถใช้ <b>ครึ่งรูป</b> แทนครึ่งหนึ่งของข้อกำหนดได้</li>
+        </ul>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่างการคำนวณจำนวนรูป</h3>
+        กำหนด <span class="m hl">1 รูป = 4 เล่ม</span> ถ้ามียืมหนังสือนิยาย 14 เล่ม<br>
+        คำนวณ: <span class="m">14 ÷ 4 = 3.5 รูป</span> → วาดหนังสือ <b>3 รูปเต็ม กับอีก 1 ครึ่งรูป</b>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        แผนภูมิรูปภาพกำหนด 1 รูป = 6 เล่ม ถ้าชั้นหนังสือการ์ตูนมี 4 รูปครึ่ง คิดเป็นหนังสือกี่เล่ม
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer"><span class="m">4.5 × 6 = (4 × 6) + 3 = 27 เล่ม</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">
+          <span>ห้องสร้างแผนภูมิรูปภาพ (หนังสือที่ยืมใน 1 สัปดาห์)</span>
+          <span class="live">ปรับสเกลได้</span>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <span style="font-family:Prompt;font-weight:600;font-size:18px;color:var(--primary)">ข้อกำหนด 1 รูปแทน:</span>
+          <div style="display:flex;gap:6px" id="picScaleBtns">
+            <button class="btn ghost sm active-pill" data-scale="2">2 เล่ม</button>
+            <button class="btn ghost sm" data-scale="5">5 เล่ม</button>
+            <button class="btn ghost sm" data-scale="10">10 เล่ม</button>
+          </div>
+        </div>
+        <svg id="picSvg" viewBox="0 0 640 245" width="100%"></svg>
+        <div class="vote-grid" id="picControls"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. แผนภูมิแท่งเชิงเดี่ยว & เปรียบเทียบ (Bar Chart Lab) ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">02</span>แผนภูมิแท่งเชิงเดี่ยวและแผนภูมิแท่งเปรียบเทียบ</div>
+  <h2>เปรียบเทียบข้อมูล 1 ชุด หรือ 2 ชุดเคียงข้างกัน</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>หลักการสร้างแผนภูมิแท่ง</h3>
+        <ul class="clean">
+          <li><b>แผนภูมิแท่งเชิงเดี่ยว:</b> แสดงข้อมูลเพียง 1 ชุด แท่งสี่เหลี่ยมมีความกว้างเท่ากันและระยะห่างเท่ากัน</li>
+          <li><b>แผนภูมิแท่งเปรียบเทียบ:</b> นำเสนอข้อมูล 2 ชุดขึ้นไปในแต่ละรายการ โดยวาดแท่งชิดกันและมี<b>สัญลักษณ์สี</b>บอกความหมาย</li>
+        </ul>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่างการอ่านแผนภูมิแท่งเปรียบเทียบ</h3>
+        กีฬาแบดมินตัน มีนักเรียนชายชอบ 8 คน และนักเรียนหญิงชอบ 14 คน<br>
+        ผลต่างระหว่างหญิงกับชาย = <span class="m">14 − 8 = <span class="hl">6 คน</span></span> (รวม 22 คน)
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        ถ้าฟุตบอลมีชาย 18 คน หญิง 6 คน และว่ายน้ำมีชาย 7 คน หญิง 11 คน กีฬาชนิดใดมีนักเรียนชอบ<b>รวม</b>มากกว่ากันและมากกว่ากี่คน
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">ฟุตบอลรวม <span class="m">18+6 = 24 คน</span>, ว่ายน้ำรวม <span class="m">7+11 = 18 คน</span> → ฟุตบอลมากกว่า <b>6 คน</b></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">
+          <span>ห้องทดลองแผนภูมิแท่ง (กีฬายอดฮิต)</span>
+          <span class="live">คลิกแท่งกราฟได้</span>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <div class="tabs" style="flex:1">
+            <button class="tab on" data-bmode="single">แท่งเชิงเดี่ยว (รวม)</button>
+            <button class="tab" data-bmode="grouped">แท่งเปรียบเทียบ (ชาย vs หญิง)</button>
+          </div>
+          <button class="btn amb sm" id="barRandBtn">สุ่มข้อมูลทั้งห้อง</button>
+        </div>
+        <svg id="barLabSvg" viewBox="0 0 640 230" width="100%"></svg>
+        <div class="vote-grid" id="barLabControls"></div>
+        <div class="readout" id="barLabInfo" style="font-size:19px">
+          คลิกที่แท่งกราฟด้านบนเพื่อดูรายละเอียดและเปรียบเทียบ ชาย–หญิง
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. กราฟเส้น (Line Graph & Trend Explorer) ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">03</span>กราฟเส้นและการวิเคราะห์แนวโน้ม</div>
+  <h2>กราฟเส้น แสดงการเปลี่ยนแปลงต่อเนื่องตามลำดับเวลา</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>หลักการอ่านกราฟเส้น</h3>
+        <b>กราฟเส้น (Line Graph)</b> ใช้จุดแสดงค่าข้อมูลตามแกนเวลา แล้วลากส่วนของเส้นตรงเชื่อมจุดที่อยู่ติดกัน เพื่อดูแนวโน้มการเปลี่ยนแปลง
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>การสังเกตความชันของเส้นตรง</h3>
+        <ul class="clean">
+          <li>เส้น<b>เฉียงขึ้น</b> → ปริมาณเพิ่มขึ้น</li>
+          <li>เส้น<b>เฉียงลง</b> → ปริมาณลดลง</li>
+          <li>เส้น<b>ขนานแกนนอน</b> → ปริมาณคงที่ (ไม่เปลี่ยนแปลง)</li>
+        </ul>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        เวลา 10:00 น. ขายเครื่องดื่มได้ 25 แก้ว และเวลา 12:00 น. ขายได้ 48 แก้ว ยอดขายเปลี่ยนแปลงอย่างไรและต่างกันกี่แก้ว
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">เส้นกราฟเฉียงขึ้น ยอดขาย<b>เพิ่มขึ้น</b> <span class="m">48 − 25 = 23 แก้ว</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">
+          <span>กราฟเส้นยอดขายเครื่องดื่มสหกรณ์ (แก้ว)</span>
+          <span class="live">คลิกเลือก 2 จุดวัดผลต่าง</span>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <span class="small" style="font-weight:600;color:var(--ink)">สถานการณ์จำลอง:</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn ghost sm" data-lpreset="sunny">วันแดดจัด</button>
+            <button class="btn sec sm" data-lpreset="lunch">พักเที่ยงขายดี</button>
+            <button class="btn amb sm" data-lpreset="rain">ฝนตกช่วงบ่าย</button>
+          </div>
+        </div>
+        <svg id="lineLabSvg" viewBox="0 0 640 225" width="100%"></svg>
+        <div id="lineLabSliders" style="display:flex;flex-direction:column;gap:4px"></div>
+        <div class="steps" id="lineLabDiff" style="font-size:19px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. แผนภูมิรูปวงกลม & Protractor Wheel ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">04</span>แผนภูมิรูปวงกลม (Pie Chart)</div>
+  <h2>แบ่งพื้นที่วงกลม 360° ตามสัดส่วนของข้อมูลทั้งหมด</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card def">
+        <h3><svg><use href="#i-bulb"/></svg>สูตรคำนวณร้อยละและมุมที่จุดศูนย์กลาง</h3>
+        <span class="m hl">ร้อยละ = (ข้อมูลย่อย ÷ ข้อมูลทั้งหมด) × 100</span><br>
+        <span class="m hl2">ขนาดมุมที่จุดศูนย์กลาง = (ข้อมูลย่อย ÷ ข้อมูลทั้งหมด) × 360°</span>
+      </div>
+      <div class="card ex">
+        <h3><svg><use href="#i-ex"/></svg>ตัวอย่างการคำนวณ</h3>
+        สำรวจนักเรียน 40 คน ชอบข้าวผัดกะเพรา 15 คน<br>
+        คิดเป็นร้อยละ <span class="m">(15 ÷ 40) × 100 = <span class="hl">37.5%</span></span><br>
+        ขนาดมุมที่จุดศูนย์กลาง <span class="m">(15 ÷ 40) × 360° = <span class="hl2">135°</span></span>
+      </div>
+      <div class="card try">
+        <h3><svg><use href="#i-pen"/></svg>ลองทำ</h3>
+        นักเรียน 50 คน ชอบส้มตำ 10 คน คิดเป็นร้อยละเท่าไร และมีขนาดมุมที่จุดศูนย์กลางกี่องศา
+        <button class="reveal-btn">ดูเฉลย</button>
+        <div class="answer">ร้อยละ <span class="m">(10÷50)×100 = 20%</span> และขนาดมุม <span class="m">(10÷50)×360° = 72°</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">
+          <span>วงล้อพายคลิกแยกชิ้นได้ + ไม้โปรแทรกเตอร์</span>
+          <span class="live">คลิกชิ้นพายได้</span>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <button class="btn ghost sm" id="toggleProtractor">เปิดไม้โปรแทรกเตอร์ (0°–360°)</button>
+          <div style="display:flex;gap:6px">
+            <button class="btn amb sm" id="pieZeroBtn">ล้างเป็น 0 (โหวตสด)</button>
+            <button class="btn sec sm" id="pieResetBtn">ค่าตัวอย่าง</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:235px 1fr;gap:12px;align-items:center">
+          <svg id="pieWheelSvg" viewBox="0 0 260 260" width="235" height="235" style="cursor:pointer"></svg>
+          <table class="pie-tbl">
+            <thead>
+              <tr><th>เมนูอาหาร</th><th>จำนวน</th><th>ร้อยละ</th><th>มุม</th></tr>
+            </thead>
+            <tbody id="pieWheelBody"></tbody>
+          </table>
+        </div>
+        <div class="steps" id="pieFormulaBox" style="font-size:19px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Chart Morphing Studio ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">04</span>การเลือกใช้แผนภูมิให้เหมาะสมกับข้อมูล</div>
+  <h2>สตูดิโอแปลงร่างกราฟ: ข้อมูลชุดเดียว ดูได้ 4 มุมมอง</h2>
+  <div class="cols">
+    <div class="col">
+      <table class="cmp-tbl">
+        <thead>
+          <tr><th>ชนิดแผนภูมิ</th><th>เหมาะกับข้อมูลแบบใด</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b class="hl">แผนภูมิรูปภาพ</b></td><td>ข้อมูลที่ไม่ซับซ้อน ต้องการความสวยงาม เข้าใจง่าย</td></tr>
+          <tr><td><b class="hl2">แผนภูมิแท่ง</b></td><td>เปรียบเทียบปริมาณของข้อมูลแต่ละกลุ่มให้เห็นต่างชัดเจน</td></tr>
+          <tr><td><b class="hl3">กราฟเส้น</b></td><td>ดูแนวโน้มการเปลี่ยนแปลงต่อเนื่องตาม<b>ลำดับเวลา</b></td></tr>
+          <tr><td><b class="hl4">แผนภูมิรูปวงกลม</b></td><td>เปรียบเทียบ<b>สัดส่วน (ร้อยละ)</b> ของส่วนย่อยกับทั้งหมด</td></tr>
+        </tbody>
+      </table>
+      <div class="card try" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+        <h3><svg><use href="#i-pen"/></svg>มินิเกมเลือกกราฟให้เหมาะกับสถานการณ์</h3>
+        <div id="chartMatchGame" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">
+          <span>Chart Morphing Studio (ยอดอ่านหนังสือรายไตรมาส)</span>
+          <span class="live">กดแปลงร่างกราฟ</span>
+        </div>
+        <div class="tabs" id="morphTabs">
+          <button class="tab" data-mmode="pic">รูปภาพ</button>
+          <button class="tab on" data-mmode="bar">แท่ง</button>
+          <button class="tab" data-mmode="line">เส้น</button>
+          <button class="tab" data-mmode="pie">วงกลม</button>
+        </div>
+        <svg id="morphSvg" viewBox="0 0 640 270" width="100%"></svg>
+        <div class="readout" id="morphDesc" style="font-size:19.5px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. ระวังกราฟลวงตา & ข้อผิดพลาดที่พบบ่อย ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">!</span>ระวังกราฟลวงตาและข้อผิดพลาดที่พบบ่อย</div>
+  <h2>รู้ทันการนำเสนอข้อมูลที่อาจทำให้เข้าใจคลาดเคลื่อน</h2>
+  <div class="grid2">
+    <!-- Card 1: Interactive Misleading Graph Detector -->
+    <div class="mis" style="border-color:var(--primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>1. กราฟแท่งลวงตา (แกนตั้งไม่เริ่มที่ 0)</h3>
+        <button class="btn sm" id="toggleMisleadBtn">สลับดูแกนปกติ (เริ่มที่ 0)</button>
+      </div>
+      <svg id="misleadSvg" viewBox="0 0 560 155" width="100%"></svg>
+      <div class="steps" id="misleadText" style="font-size:18.5px;padding:7px 12px"></div>
+    </div>
+
+    <div class="mis">
+      <h3>2. ลืมคูณข้อกำหนดในแผนภูมิรูปภาพ</h3>
+      <div class="wrong"><b>✗</b> นับได้ 5 รูป แล้วตอบทันทีว่ามีข้อมูล 5 หน่วย</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> ต้องนำจำนวนรูป<b>คูณกับค่าที่กำหนด</b> เช่น กำหนด 1 รูป = 10 คน จะได้ 5 × 10 = <span class="m">50 คน</span></div>
+    </div>
+
+    <div class="mis">
+      <h3>3. ใช้กราฟเส้นกับข้อมูลที่ไม่ได้เรียงตามเวลา</h3>
+      <div class="wrong"><b>✗</b> ใช้กราฟเส้นเปรียบเทียบจำนวนนักเรียนที่ชอบสีแดง สีฟ้า สีเขียว</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> ข้อมูลหมวดหมู่ที่ไม่ใช่เวลาควรใช้ <b>แผนภูมิแท่ง</b> หรือ <b>แผนภูมิรูปวงกลม</b></div>
+    </div>
+
+    <div class="mis">
+      <h3>4. สับสนระหว่างร้อยละ (%) กับขนาดมุม (°)</h3>
+      <div class="wrong"><b>✗</b> คิดได้ 25% แล้ววาดมุมในวงกลมขนาด 25°</div>
+      <button class="reveal-btn">วิธีที่ถูก</button>
+      <div class="right"><b>✓</b> ร้อยละเทียบกับ 100 ส่วน แต่มุมวงกลมเทียบกับ 360° → 25% ของ 360° คือ <span class="m">90°</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. ควิซ 8 ข้อ พร้อมภาพกราฟประกอบ ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">?</span>ทดสอบความเข้าใจ</div>
+  <h2 style="margin-bottom:10px">ควิซท้ายเรื่องสถิติ (1)</h2>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<!-- ============ 10. สรุป ============ -->
+<section class="slide">
+  <div class="kicker"><span class="num">✓</span>สรุปท้ายเรื่อง</div>
+  <h2>สิ่งที่ได้เรียนวันนี้ · สถิติ (1)</h2>
+  <div class="sum">
+    <div class="card">
+      <div class="sum-top"><div class="ic" style="background:var(--primary)">01</div><div><b>คำถามทางสถิติและข้อมูล</b> เป็นคำถามที่เก็บข้อมูลจากหลายแหล่งและคาดการณ์คำตอบที่หลากหลายได้ แบ่งเป็นข้อมูลเชิงปริมาณและเชิงคุณภาพ</div></div>
+      <button class="btn ghost sm" style="align-self:flex-start" data-go="1">กลับไปเล่นเครื่องสแกนคำถาม →</button>
+    </div>
+    <div class="card">
+      <div class="sum-top"><div class="ic" style="background:var(--second)">02</div><div><b>แผนภูมิรูปภาพและแผนภูมิแท่ง</b> ใช้เปรียบเทียบปริมาณแต่ละกลุ่ม แผนภูมิรูปภาพต้องดูข้อกำหนด แผนภูมิแท่งเปรียบเทียบใช้เทียบ 2 ชุด</div></div>
+      <button class="btn sec sm" style="align-self:flex-start" data-go="3">กลับไปเล่นห้องทดลองแผนภูมิแท่ง →</button>
+    </div>
+    <div class="card">
+      <div class="sum-top"><div class="ic" style="background:var(--accent)">03</div><div><b>กราฟเส้น</b> ใช้แสดงแนวโน้มการเปลี่ยนแปลงของข้อมูลตามลำดับเวลา สังเกตเส้นเฉียงขึ้น (เพิ่ม) เฉียงลง (ลด) และแนวนอน (คงที่)</div></div>
+      <button class="btn amb sm" style="align-self:flex-start" data-go="4">กลับไปเล่นกราฟเส้นวัดแนวโน้ม →</button>
+    </div>
+    <div class="card">
+      <div class="sum-top"><div class="ic" style="background:var(--pink)">360°</div><div><b>แผนภูมิรูปวงกลม</b> แสดงสัดส่วนเทียบกับทั้งหมด ผลรวมร้อยละ = 100% และผลรวมขนาดมุมที่จุดศูนย์กลาง = 360°</div></div>
+      <button class="btn sm" style="align-self:flex-start;background:var(--pink)" data-go="5">กลับไปหมุนวงล้อพายและโปรแทรกเตอร์ →</button>
+    </div>
+  </div>
+  <p class="small" style="margin-top:14px">ตัวชี้วัด ค 3.1 ม.1/1: เข้าใจและใช้ความรู้ทางสถิติในการนำเสนอข้อมูลและแปลความหมายข้อมูล รวมทั้งนำสถิติไปใช้ในชีวิตจริง</p>
+</section>
+
+<!-- ============ แถบล่าง ============ -->
+<div class="bar">
+  <div class="brand"><b>MNG</b> · Maths New Gen &nbsp;|&nbsp; สถิติ (1) ม.1</div>
+  <div class="navs">
+    <button class="nbtn home" id="home" title="กลับหน้าแรก (สารบัญ)"><svg><use href="#i-home"/></svg><span>หน้าแรก</span></button>
+    <button class="nbtn" id="prev" title="ย้อนกลับ (←)"><svg><use href="#i-left"/></svg></button>
+    <span class="pnum" id="pnum">1 / 10</span>
+    <button class="nbtn" id="next" title="ถัดไป (→)"><svg><use href="#i-right"/></svg></button>
+    <button class="nbtn" id="fs" title="เต็มจอ (F)"><svg><use href="#i-full"/></svg></button>
+  </div>
+</div>
+<div class="progress" id="progress"></div>
+
+</div>
+</div>
+
+<script>
+/* ---------- การปรับขนาดเวที 16:9 อัตโนมัติ ---------- */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- Tooltip ลอยสำหรับ SVG ---------- */
+const tipEl=document.getElementById('chartTip');
+function bindTooltips(root=document){
+  root.querySelectorAll('[data-tip]').forEach(el=>{
+    el.addEventListener('mouseenter',e=>{
+      tipEl.innerHTML=el.getAttribute('data-tip');
+      tipEl.classList.add('show');
+    });
+    el.addEventListener('mousemove',e=>{
+      tipEl.style.left=(e.clientX+14)+'px';
+      tipEl.style.top=(e.clientY-36)+'px';
+    });
+    el.addEventListener('mouseleave',()=>tipEl.classList.remove('show'));
+  });
+}
+
+/* ---------- การเปลี่ยนสไลด์ ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('pnum').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  tipEl.classList.remove('show');
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('home').onclick=()=>go(0);
+document.getElementById('next').onclick=()=>go(cur+1);
+function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}
+document.getElementById('fs').onclick=toggleFS;
+addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.tagName==='INPUT'||t.tagName==='TEXTAREA'){ if(e.key==='Escape')t.blur(); return; }
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1);}
+  else if(e.key==='Home')go(0);
+  else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')toggleFS();
+});
+const h=parseInt(location.hash.slice(1));go(isNaN(h)?0:h-1);
+
+/* ---------- ลิงก์หัวข้อและปุ่มลัดข้ามสไลด์ ---------- */
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(+a.dataset.go);}));
+
+/* ---------- กันคำไทยขาดตอนขึ้นบรรทัดใหม่ ---------- */
+const KEEP=['คำถามทางสถิติ','ไม่ใช่คำถามทางสถิติ','คำถามทั่วไป','แผนภูมิรูปภาพ','แผนภูมิแท่งเปรียบเทียบ','แผนภูมิแท่งเชิงเดี่ยว','แผนภูมิแท่ง',
+ 'แผนภูมิรูปวงกลม','กราฟเส้น','มุมที่จุดศูนย์กลาง','ข้อมูลเชิงปริมาณ','ข้อมูลเชิงคุณภาพ','ข้อมูลทั้งหมด','ข้อมูลย่อย','ข้อกำหนด','ร้อยละ','องศา',
+ 'ความหลากหลาย','ตามลำดับเวลา','แนวโน้ม','การเปลี่ยนแปลง','เพิ่มขึ้น','ลดลง','คงที่','ข้าวผัดกะเพรา','ข้าวมันไก่','ก๋วยเตี๋ยว','ส้มตำ',
+ 'ฟุตบอล','แบดมินตัน','บาสเกตบอล','ว่ายน้ำ','วิทยาศาสตร์','ประวัติศาสตร์','การ์ตูน','นิยาย','นักเรียนหญิง','นักเรียนชาย','นักเรียน',
+ 'ห้องเรียน','อาหารกลางวัน','ตัวอย่าง','ลองทำ','หลักการ','ขั้นตอน','ข้อผิดพลาด','พบบ่อย','เปรียบเทียบ','ชีวิตประจำวัน','โจทย์ปัญหา',
+ 'ถูกต้อง','คำตอบ','เฉลย','เท่าไร','กี่บาท','กี่คน','กี่เล่ม','กี่องศา','กี่แก้ว','กี่นาที','กิโลเมตร','เซนติเมตร','องศาเซลเซียส'];
+const KEEP_RE=new RegExp('('+KEEP.sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+function protectWords(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    const p=n.parentElement; if(!p||p.closest('script,style,svg,.nw,.m,input,button.opt .lt'))return NodeFilter.FILTER_REJECT;
+    if(/flex|grid/.test(getComputedStyle(p).display))return NodeFilter.FILTER_REJECT;
+    return /\S/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    let t=n.nodeValue.replace(/ ([:=×÷+−→]) /g,'\u00A0$1\u00A0')
+      .replace(/(\d) (?=[\u0E00-\u0E7F(])/g,'$1\u00A0');
+    const html=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(KEEP_RE,'<span class="nw">$1</span>');
+    if(html===t&&t===n.nodeValue)return;
+    const span=document.createElement('span');span.innerHTML=html;
+    n.replaceWith(...span.childNodes);
+  });
+}
+slides.forEach(protectWords);
+
+/* ---------- ปุ่มดูเฉลย ---------- */
+document.querySelectorAll('.reveal-btn').forEach(b=>{
+  b.onclick=()=>{const a=b.nextElementSibling;const on=a.classList.toggle('show');
+    if(!b.dataset.t)b.dataset.t=b.textContent; b.textContent=on?'ซ่อน':b.dataset.t;};
+});
+
+/* ---------- Helper Math ---------- */
+function polarToCartesian(cx,cy,r,angleDeg){
+  const rad=(angleDeg-90)*Math.PI/180;
+  return {x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};
+}
+function describeArcSlice(cx,cy,r,startAngle,endAngle){
+  if(endAngle-startAngle>=359.99){
+    return `M ${cx} ${cy-r} A ${r} ${r} 0 1 1 ${cx} ${cy+r} A ${r} ${r} 0 1 1 ${cx} ${cy-r} Z`;
+  }
+  const start=polarToCartesian(cx,cy,r,endAngle);
+  const end=polarToCartesian(cx,cy,r,startAngle);
+  const largeArc=endAngle-startAngle<=180?'0':'1';
+  return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
+}
+
+/* =========================================================
+   SLIDE 1: Mini Interactive Chart Preview
+   ========================================================= */
+let coverMode='bar';
+document.querySelectorAll('#coverTabs .tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('#coverTabs .tab').forEach(b=>b.classList.toggle('on',b===t));
+    coverMode=t.dataset.cmode;
+    renderCoverChart();
+  };
+});
+function renderCoverChart(){
+  const svg=document.getElementById('coverSvg');
+  const cap=document.getElementById('coverCaption');
+  const data=[
+    {l:'ม.1/1',v:35,c:'#4F46E5'},
+    {l:'ม.1/2',v:42,c:'#0EA5A4'},
+    {l:'ม.1/3',v:28,c:'#F59E0B'},
+    {l:'ม.1/4',v:38,c:'#EC4899'}
+  ];
+  if(coverMode==='bar'){
+    let s=`<g font-family="Prompt">`;
+    s+=`<line x1="60" y1="240" x2="450" y2="240" stroke="#1C2140" stroke-width="2.5" stroke-linecap="round"/>`;
+    data.forEach((d,i)=>{
+      const x=90+i*92, h=(d.v/50)*185, y=240-h;
+      s+=`<rect x="${x}" y="${y}" width="54" height="${h}" rx="10" fill="${d.c}" data-tip="${d.l}: ${d.v} คน"/>`;
+      s+=`<text x="${x+27}" y="${y-8}" text-anchor="middle" font-size="16" font-weight="700" fill="${d.c}">${d.v}</text>`;
+      s+=`<text x="${x+27}" y="266" text-anchor="middle" font-size="16" font-weight="600" fill="#1C2140">${d.l}</text>`;
+    });
+    s+=`</g>`;
+    svg.innerHTML=s;
+    cap.innerHTML='<b>แผนภูมิแท่ง:</b> เปรียบเทียบปริมาณข้อมูลแต่ละกลุ่มได้ชัดเจน';
+  }else if(coverMode==='line'){
+    let s=`<g font-family="Prompt">`;
+    s+=`<line x1="60" y1="240" x2="450" y2="240" stroke="#1C2140" stroke-width="2.5" stroke-linecap="round"/>`;
+    const pts=data.map((d,i)=>({x:105+i*96,y:240-(d.v/50)*185,v:d.v,l:d.l,c:d.c}));
+    const pathD=pts.map((p,i)=>(i===0?'M':'L')+`${p.x} ${p.y}`).join(' ');
+    s+=`<path d="${pathD}" fill="none" stroke="#4F46E5" stroke-width="4.5" stroke-linecap="round"/>`;
+    pts.forEach(p=>{
+      s+=`<circle cx="${p.x}" cy="${p.y}" r="9" fill="#fff" stroke="${p.c}" stroke-width="4" data-tip="${p.l}: ${p.v} หน่วย"/>`;
+      s+=`<text x="${p.x}" y="${p.y-14}" text-anchor="middle" font-size="16" font-weight="700" fill="${p.c}">${p.v}</text>`;
+      s+=`<text x="${p.x}" y="266" text-anchor="middle" font-size="16" font-weight="600" fill="#1C2140">${p.l}</text>`;
+    });
+    s+=`</g>`;
+    svg.innerHTML=s;
+    cap.innerHTML='<b>กราฟเส้น:</b> แสดงแนวโน้มการเปลี่ยนแปลงขึ้น–ลงตามเวลา';
+  }else{
+    const tot=data.reduce((a,b)=>a+b.v,0);
+    let ang=0, s=`<g font-family="Prompt">`;
+    data.forEach(d=>{
+      const deg=(d.v/tot)*360, pct=Math.round((d.v/tot)*100);
+      s+=`<path d="${describeArcSlice(180,145,108,ang,ang+deg)}" fill="${d.c}" stroke="#fff" stroke-width="3" data-tip="${d.l}: ${pct}% (${Math.round(deg)}°)"/>`;
+      const mid=polarToCartesian(180,145,68,ang+deg/2);
+      s+=`<text x="${mid.x}" y="${mid.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${pct}%</text>`;
+      ang+=deg;
+    });
+    data.forEach((d,i)=>{
+      const ly=68+i*46;
+      s+=`<rect x="325" y="${ly}" width="18" height="18" rx="5" fill="${d.c}"/>`;
+      s+=`<text x="352" y="${ly+15}" font-size="17" font-weight="600" fill="#1C2140">${d.l} (${d.v})</text>`;
+    });
+    s+=`</g>`;
+    svg.innerHTML=s;
+    cap.innerHTML='<b>แผนภูมิรูปวงกลม:</b> แสดงสัดส่วนร้อยละและมุมที่จุดศูนย์กลางรวม 360°';
+  }
+  bindTooltips(svg);
+}
+renderCoverChart();
+
+/* =========================================================
+   SLIDE 2: เครื่องสแกนคำถามทางสถิติ (Interactive Dot Plot)
+   ========================================================= */
+const sqScenarios=[
+  {
+    q:'1. เพื่อนในห้อง ม.1/1 มีพี่น้องคนละกี่คน?',
+    isStat:true,
+    cats:['0 คน','1 คน','2 คน','3 คน','4+ คน'],
+    counts:[3,8,5,3,1],
+    color:'#4F46E5',
+    msg:'เป็นคำถามทางสถิติ ✓ — คำตอบกระจายตัวหลากหลายตามจำนวนพี่น้องของเพื่อนแต่ละคน (ข้อมูลเชิงปริมาณ)'
+  },
+  {
+    q:'2. โรงเรียนของเราตั้งอยู่ที่จังหวัดใด?',
+    isStat:false,
+    cats:['คำตอบเดียวที่ถูกต้อง'],
+    counts:[20],
+    color:'#DC2626',
+    msg:'ไม่ใช่คำถามทางสถิติ ✗ — ถามกี่คนก็ได้คำตอบเดียวกันทั้งหมด ไม่มีความหลากหลายของข้อมูล'
+  },
+  {
+    q:'3. นักเรียนชั้น ม.1 ชอบวิชาใดมากที่สุด?',
+    isStat:true,
+    cats:['คณิตฯ','วิทย์ฯ','อังกฤษ','ศิลปะ','พละ'],
+    counts:[6,4,3,2,5],
+    color:'#0EA5A4',
+    msg:'เป็นคำถามทางสถิติ ✓ — แต่ละคนมีความชอบแตกต่างกัน เกิดการกระจายของคำตอบ (ข้อมูลเชิงคุณภาพ)'
+  },
+  {
+    q:'4. เดือนสิงหาคมมีทั้งหมดกี่วัน?',
+    isStat:false,
+    cats:['31 วัน (คำตอบตายตัว)'],
+    counts:[20],
+    color:'#DC2626',
+    msg:'ไม่ใช่คำถามทางสถิติ ✗ — เป็นข้อเท็จจริงที่มีคำตอบเดียวตายตัวคือ 31 วัน'
+  },
+  {
+    q:'5. ใน 1 สัปดาห์ นักเรียนออกกำลังกายกี่วัน?',
+    isStat:true,
+    cats:['0-1 วัน','2-3 วัน','4-5 วัน','6-7 วัน'],
+    counts:[4,9,5,2],
+    color:'#F59E0B',
+    msg:'เป็นคำถามทางสถิติ ✓ — นักเรียนแต่ละคนออกกำลังกายไม่เท่ากัน ทำให้เปรียบเทียบการกระจายได้'
+  }
+];
+let curSq=0;
+function renderSqScanner(){
+  const btnWrap=document.getElementById('sqBtns');
+  btnWrap.innerHTML=sqScenarios.map((s,i)=>`
+    <button class="btn ghost sm ${i===curSq?'active-pill':''}" style="text-align:left;justify-content:flex-start" onclick="selectSq(${i})">${s.q}</button>
+  `).join('');
+
+  const item=sqScenarios[curSq];
+  const svg=document.getElementById('dotSvg');
+  const w=600, x0=40, yBase=175;
+  let out=`<g font-family="Prompt">`;
+  // กรอบสถานะสแกนเนอร์
+  out+=`<rect x="16" y="8" width="608" height="196" rx="16" fill="${item.isStat?'#F0FDF4':'#FEF2F2'}" stroke="${item.isStat?'#86EFAC':'#FCA5A5'}" stroke-width="2"/>`;
+  out+=`<text x="32" y="34" font-size="16" font-weight="700" fill="${item.isStat?'#16A34A':'#DC2626'}">ผลสแกนนักเรียน 20 คน: ${item.isStat?'พบการกระจายตัวของคำตอบ':'คำตอบกระจุกตัวอยู่ที่เดียว'}</text>`;
+  out+=`<line x1="${x0}" y1="${yBase}" x2="${x0+w-40}" y2="${yBase}" stroke="#1C2140" stroke-width="2.5" stroke-linecap="round"/>`;
+
+  const step= (w-40)/item.cats.length;
+  item.cats.forEach((cat,ci)=>{
+    const cx=x0+step*ci+step/2;
+    out+=`<text x="${cx}" y="${yBase+22}" text-anchor="middle" font-size="16" font-weight="600" fill="#1C2140">${cat}</text>`;
+    const cnt=item.counts[ci];
+    // วาดจุดเรียงซ้อน (ถ้าเยอะจัดเป็น 2 คอลัมน์)
+    const cols=cnt>10?2:1;
+    for(let d=0;d<cnt;d++){
+      const row=Math.floor(d/cols);
+      const col=d%cols;
+      const dx=cols===2?(cx-8+col*16):cx;
+      const dy=yBase-12-row*13;
+      const delay=(ci*5+d)*0.025;
+      out+=`<circle cx="${dx}" cy="${dy}" r="5.5" fill="${item.color}" style="animation:popIn .35s ${delay}s backwards" data-tip="${cat}: คนที่ ${d+1}"/>`;
+    }
+  });
+  out+=`</g>`;
+  svg.innerHTML=out;
+  bindTooltips(svg);
+
+  const resEl=document.getElementById('dotResult');
+  resEl.style.background=item.isStat?'var(--good-soft)':'var(--bad-soft)';
+  resEl.style.color=item.isStat?'var(--good)':'var(--bad)';
+  resEl.innerHTML=`<b>${item.msg}</b>`;
+  protectWords(resEl);
+}
+window.selectSq=i=>{curSq=i;renderSqScanner();};
+renderSqScanner();
+
+/* =========================================================
+   SLIDE 3: แผนภูมิรูปภาพ (Interactive Pictogram Builder)
+   ========================================================= */
+const picBooks=[
+  {name:'นิยาย',val:14,color:'#4F46E5'},
+  {name:'การ์ตูน',val:18,color:'#0EA5A4'},
+  {name:'วิทยาศาสตร์',val:9,color:'#F59E0B'},
+  {name:'ประวัติศาสตร์',val:6,color:'#EC4899'}
+];
+let picScale=2;
+document.querySelectorAll('#picScaleBtns button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#picScaleBtns button').forEach(x=>x.classList.remove('active-pill'));
+    b.classList.add('active-pill');
+    picScale=+b.dataset.scale;
+    renderPictogram();
+  };
+});
+function renderPictogram(){
+  const svg=document.getElementById('picSvg');
+  let out=`<defs>`;
+  picBooks.forEach((_,i)=>{
+    out+=`<clipPath id="halfClip-${i}"><rect x="0" y="0" width="13" height="32"/></clipPath>`;
+  });
+  out+=`</defs><g font-family="Prompt">`;
+  out+=`<rect x="10" y="6" width="620" height="232" rx="16" fill="#FAFAFD" stroke="#E3E5F0" stroke-width="1.5"/>`;
+
+  picBooks.forEach((b,ri)=>{
+    const y=22+ri*48;
+    out+=`<text x="135" y="${y+23}" text-anchor="end" font-size="17" font-weight="600" fill="#1C2140">${b.name}</text>`;
+    out+=`<line x1="146" y1="${y-2}" x2="146" y2="${y+36}" stroke="#CBD5E1" stroke-width="2"/>`;
+
+    const exactIcons=b.val/picScale;
+    const fullCount=Math.floor(exactIcons);
+    const rem=exactIcons-fullCount;
+    const hasHalf=rem>=0.25 && rem<0.75;
+    const extraFull=rem>=0.75?1:0;
+    const totalFull=fullCount+extraFull;
+    const maxDraw=Math.min(totalFull,11);
+
+    for(let k=0;k<maxDraw;k++){
+      const ix=158+k*34;
+      out+=`<g transform="translate(${ix},${y+2})" style="animation:popIn .3s ${k*0.03}s backwards" data-tip="${b.name}: รูปที่ ${k+1} (${picScale} เล่ม)">
+        <rect x="0" y="0" width="26" height="30" rx="4" fill="${b.color}"/>
+        <rect x="4" y="4" width="18" height="6" rx="2" fill="#fff" opacity="0.85"/>
+        <line x1="4" y1="0" x2="4" y2="30" stroke="#1C2140" stroke-width="1.5" opacity="0.35"/>
+      </g>`;
+    }
+    if(hasHalf && maxDraw<11){
+      const ix=158+maxDraw*34;
+      out+=`<g transform="translate(${ix},${y+2})" style="animation:popIn .3s ${maxDraw*0.03}s backwards" data-tip="${b.name}: ครึ่งรูป (${picScale/2} เล่ม)">
+        <rect x="0" y="0" width="26" height="30" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-dasharray="3 2"/>
+        <g clip-path="url(#halfClip-${ri})">
+          <rect x="0" y="0" width="26" height="30" rx="4" fill="${b.color}"/>
+          <rect x="4" y="4" width="18" height="6" rx="2" fill="#fff" opacity="0.85"/>
+        </g>
+      </g>`;
+    }
+    out+=`<text x="615" y="${y+23}" text-anchor="end" font-size="16" font-weight="700" fill="${b.color}">${b.val} เล่ม</text>`;
+  });
+  out+=`<text x="320" y="226" text-anchor="middle" font-size="16" font-weight="600" fill="#4F46E5">ข้อกำหนด: หนังสือ 1 รูป แทนจำนวน ${picScale} เล่ม (ครึ่งรูป = ${picScale/2} เล่ม)</text>`;
+  out+=`</g>`;
+  svg.innerHTML=out;
+  bindTooltips(svg);
+
+  document.getElementById('picControls').innerHTML=picBooks.map((b,i)=>`
+    <div class="vote-box">
+      <div class="vote-name"><span class="dot-c" style="background:${b.color}"></span>${b.name}</div>
+      <div class="v-ctrl">
+        <button class="v-btn" onclick="changePic(${i},-1)">−</button>
+        <span class="v-num">${b.val}</span>
+        <button class="v-btn" onclick="changePic(${i},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.changePic=(i,d)=>{picBooks[i].val=Math.max(0,Math.min(22,picBooks[i].val+d));renderPictogram();};
+renderPictogram();
+
+/* =========================================================
+   SLIDE 4: แผนภูมิแท่งเชิงเดี่ยว & เปรียบเทียบ (Bar Chart Lab)
+   ========================================================= */
+const sportsData=[
+  {name:'ฟุตบอล',boys:16,girls:6},
+  {name:'แบดมินตัน',boys:8,girls:14},
+  {name:'บาสเกตบอล',boys:12,girls:9},
+  {name:'ว่ายน้ำ',boys:7,girls:11}
+];
+let barMode='single', selectedSportIdx=-1;
+document.querySelectorAll('[data-bmode]').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('[data-bmode]').forEach(b=>b.classList.toggle('on',b===t));
+    barMode=t.dataset.bmode;
+    renderBarLab();
+  };
+});
+document.getElementById('barRandBtn').onclick=()=>{
+  sportsData.forEach(s=>{
+    s.boys=Math.floor(Math.random()*16)+4;
+    s.girls=Math.floor(Math.random()*16)+4;
+  });
+  renderBarLab();
+};
+function renderBarLab(){
+  const svg=document.getElementById('barLabSvg');
+  const x0=58, y0=192, w=550, h=148;
+  const maxVal=barMode==='single'
+    ? Math.max(25,...sportsData.map(s=>s.boys+s.girls))
+    : Math.max(18,...sportsData.map(s=>Math.max(s.boys,s.girls)));
+
+  let out=`<g font-family="Prompt">`;
+  // Legend
+  if(barMode==='single'){
+    out+=`<rect x="430" y="10" width="14" height="14" rx="4" fill="#4F46E5"/><text x="450" y="22" font-size="14" font-weight="600" fill="#1C2140">นักเรียนทั้งหมด</text>`;
+  }else{
+    out+=`<rect x="370" y="10" width="14" height="14" rx="4" fill="#4F46E5"/><text x="390" y="22" font-size="14" font-weight="600" fill="#1C2140">ชาย</text>`;
+    out+=`<rect x="445" y="10" width="14" height="14" rx="4" fill="#EC4899"/><text x="465" y="22" font-size="14" font-weight="600" fill="#1C2140">หญิง</text>`;
+  }
+
+  for(let i=0;i<=4;i++){
+    const y=y0-(h*i/4);
+    const v=Math.round(maxVal*i/4);
+    out+=`<line x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}" stroke="#E3E5F0" stroke-width="1.5" stroke-dasharray="${i===0?'':'4 4'}"/>`;
+    out+=`<text x="${x0-10}" y="${y+5}" text-anchor="end" font-size="13" fill="#636A8C">${v}</text>`;
+  }
+  out+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#1C2140" stroke-width="2.5"/>`;
+
+  const colW=w/sportsData.length;
+  sportsData.forEach((s,i)=>{
+    const cx=x0+colW*i+colW/2;
+    const isSel=selectedSportIdx===i;
+    if(isSel){
+      out+=`<rect x="${cx-58}" y="34" width="116" height="${y0-34}" rx="12" fill="#FFF4DE" stroke="#F59E0B" stroke-width="2"/>`;
+    }
+    if(barMode==='single'){
+      const tot=s.boys+s.girls;
+      const bh=(tot/maxVal)*h;
+      out+=`<rect x="${cx-28}" y="${y0-bh}" width="56" height="${bh}" rx="9" fill="#4F46E5" style="cursor:pointer" onclick="pickSport(${i})" data-tip="${s.name}: รวม ${tot} คน (ชาย ${s.boys}, หญิง ${s.girls})"/>`;
+      out+=`<text x="${cx}" y="${y0-bh-7}" text-anchor="middle" font-size="16" font-weight="700" fill="#4F46E5">${tot}</text>`;
+    }else{
+      const bh1=(s.boys/maxVal)*h;
+      const bh2=(s.girls/maxVal)*h;
+      out+=`<rect x="${cx-34}" y="${y0-bh1}" width="32" height="${bh1}" rx="7" fill="#4F46E5" style="cursor:pointer" onclick="pickSport(${i})" data-tip="${s.name} (ชาย): ${s.boys} คน"/>`;
+      out+=`<text x="${cx-18}" y="${y0-bh1-6}" text-anchor="middle" font-size="14" font-weight="700" fill="#4F46E5">${s.boys}</text>`;
+      out+=`<rect x="${cx+2}" y="${y0-bh2}" width="32" height="${bh2}" rx="7" fill="#EC4899" style="cursor:pointer" onclick="pickSport(${i})" data-tip="${s.name} (หญิง): ${s.girls} คน"/>`;
+      out+=`<text x="${cx+18}" y="${y0-bh2-6}" text-anchor="middle" font-size="14" font-weight="700" fill="#EC4899">${s.girls}</text>`;
+    }
+    out+=`<text x="${cx}" y="${y0+22}" text-anchor="middle" font-size="16" font-weight="600" fill="#1C2140" style="cursor:pointer" onclick="pickSport(${i})">${s.name}</text>`;
+  });
+  out+=`</g>`;
+  svg.innerHTML=out;
+  bindTooltips(svg);
+
+  document.getElementById('barLabControls').innerHTML=sportsData.map((s,i)=>`
+    <div class="vote-box" style="padding:6px 10px">
+      <span style="font-family:Prompt;font-weight:600;font-size:17px">${s.name}</span>
+      <div style="display:flex;gap:8px;align-items:center;font-size:15px">
+        <span style="color:#4F46E5;font-weight:700">ช:${s.boys}</span>
+        <button class="v-btn" style="width:26px;height:26px;font-size:17px" onclick="adjSport(${i},'boys',1)">+</button>
+        <span style="color:#EC4899;font-weight:700">ญ:${s.girls}</span>
+        <button class="v-btn" style="width:26px;height:26px;font-size:17px;background:var(--pink-soft);color:var(--pink)" onclick="adjSport(${i},'girls',1)">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  if(selectedSportIdx>=0){
+    const s=sportsData[selectedSportIdx];
+    const diff=Math.abs(s.boys-s.girls);
+    const more=s.boys>s.girls?'ชายมากกว่าหญิง':s.girls>s.boys?'หญิงมากกว่าชาย':'ชายและหญิงเท่ากัน';
+    document.getElementById('barLabInfo').innerHTML=
+      `<b>${s.name}:</b> รวม <span class="hl">${s.boys+s.girls} คน</span> (ชาย ${s.boys} · หญิง ${s.girls}) → <span class="hl3">${more} ${diff} คน</span>`;
+  }
+}
+window.pickSport=i=>{selectedSportIdx=i;renderBarLab();};
+window.adjSport=(i,key,d)=>{sportsData[i][key]=(sportsData[i][key]%20)+d;selectedSportIdx=i;renderBarLab();};
+renderBarLab();
+
+/* =========================================================
+   SLIDE 5: กราฟเส้นปรับค่าได้ & วัดแนวโน้ม 2 จุด
+   ========================================================= */
+const lineTimes=['08:00','10:00','12:00','14:00','16:00'];
+let lineSales=[18,26,52,34,42];
+let selLinePts=[1,2]; // จุดที่เลือกวัดผลต่างเริ่มต้น 10:00 กับ 12:00
+
+const linePresets={
+  sunny:[20,32,55,48,45],
+  lunch:[15,24,58,28,35],
+  rain:[22,30,45,20,16]
+};
+document.querySelectorAll('[data-lpreset]').forEach(b=>{
+  b.onclick=()=>{
+    lineSales=[...linePresets[b.dataset.lpreset]];
+    renderLineLab();
+  };
+});
+
+function renderLineLab(){
+  const svg=document.getElementById('lineLabSvg');
+  const x0=58, y0=186, w=545, h=145, maxV=65;
+  let out=`<g font-family="Prompt">`;
+  for(let i=0;i<=4;i++){
+    const y=y0-(h*i/4);
+    const val=Math.round(maxV*i/4);
+    out+=`<line x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}" stroke="#E3E5F0" stroke-width="1.5" stroke-dasharray="${i===0?'':'4 4'}"/>`;
+    out+=`<text x="${x0-10}" y="${y+5}" text-anchor="end" font-size="13" fill="#636A8C">${val}</text>`;
+  }
+  out+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#1C2140" stroke-width="2.5"/>`;
+
+  const pts=lineSales.map((v,i)=>({
+    x:x0+(w/(lineTimes.length-1))*i,
+    y:y0-(v/maxV)*h,
+    v, t:lineTimes[i], i
+  }));
+
+  // วาดเส้นเชื่อม 2 จุดที่เลือก
+  if(selLinePts.length===2){
+    const [a,b]=[...selLinePts].sort((x,y)=>x-y);
+    const p1=pts[a], p2=pts[b];
+    out+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#F59E0B" stroke-width="4" stroke-dasharray="7 5"/>`;
+  }
+
+  const pathD=pts.map((p,i)=>(i===0?'M':'L')+`${p.x} ${p.y}`).join(' ');
+  out+=`<path d="${pathD}" fill="none" stroke="#4F46E5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  pts.forEach(p=>{
+    const isSel=selLinePts.includes(p.i);
+    out+=`<circle cx="${p.x}" cy="${p.y}" r="${isSel?11:8}" fill="${isSel?'#F59E0B':'#fff'}" stroke="${isSel?'#B45309':'#4F46E5'}" stroke-width="4" style="cursor:pointer" onclick="toggleLinePt(${p.i})" data-tip="คลิกเลือกจุด ${p.t} (${p.v} แก้ว)"/>`;
+    out+=`<text x="${p.x}" y="${p.y-14}" text-anchor="middle" font-size="15" font-weight="700" fill="${isSel?'#B45309':'#4F46E5'}">${p.v}</text>`;
+    out+=`<text x="${p.x}" y="${y0+22}" text-anchor="middle" font-size="15" font-weight="600" fill="#1C2140">${p.t}</text>`;
+  });
+  out+=`</g>`;
+  svg.innerHTML=out;
+  bindTooltips(svg);
+
+  document.getElementById('lineLabSliders').innerHTML=lineTimes.map((t,i)=>`
+    <div class="ctrl" style="grid-template-columns:76px 1fr 72px;font-size:17px">
+      <span style="font-weight:600">${t}</span>
+      <input type="range" min="0" max="60" value="${lineSales[i]}" oninput="setLineSale(${i},this.value)">
+      <b style="font-size:18px;color:var(--primary)">${lineSales[i]} แก้ว</b>
+    </div>
+  `).join('');
+
+  const diffBox=document.getElementById('lineLabDiff');
+  if(selLinePts.length===2){
+    const [a,b]=[...selLinePts].sort((x,y)=>x-y);
+    const diff=lineSales[b]-lineSales[a];
+    const status=diff>0?`<span style="color:var(--good)">เพิ่มขึ้น +${diff} แก้ว</span>`:diff<0?`<span style="color:var(--bad)">ลดลง ${diff} แก้ว</span>`:`<span style="color:var(--primary)">คงที่ (ต่าง 0 แก้ว)</span>`;
+    diffBox.innerHTML=`<b>วัดแนวโน้มช่วง ${lineTimes[a]} → ${lineTimes[b]}:</b> จาก ${lineSales[a]} แก้ว เป็น ${lineSales[b]} แก้ว (${status})`;
+  }else{
+    diffBox.innerHTML=`คลิกเลือกจุดบนกราฟให้ครบ <b>2 จุด</b> เพื่อวัดการเพิ่มขึ้นหรือลดลงระหว่างช่วงเวลา`;
+  }
+}
+window.setLineSale=(i,v)=>{lineSales[i]=+v;renderLineLab();};
+window.toggleLinePt=i=>{
+  if(selLinePts.includes(i)){selLinePts=selLinePts.filter(x=>x!==i);}
+  else{if(selLinePts.length>=2)selLinePts.shift();selLinePts.push(i);}
+  renderLineLab();
+};
+renderLineLab();
+
+/* =========================================================
+   SLIDE 6: วงล้อพายคลิกแยกชิ้น + ไม้โปรแทรกเตอร์
+   ========================================================= */
+const pieWheelData=[
+  {name:'ข้าวผัดกะเพรา',val:15,color:'#4F46E5'},
+  {name:'ข้าวมันไก่',val:12,color:'#0EA5A4'},
+  {name:'ก๋วยเตี๋ยว',val:9,color:'#F59E0B'},
+  {name:'ส้มตำ',val:4,color:'#EC4899'}
+];
+let explodedIdx=0, showProtractor=false;
+
+document.getElementById('toggleProtractor').onclick=function(){
+  showProtractor=!showProtractor;
+  this.classList.toggle('active-pill',showProtractor);
+  this.textContent=showProtractor?'ซ่อนไม้โปรแทรกเตอร์':'เปิดไม้โปรแทรกเตอร์ (0°–360°)';
+  renderPieWheel();
+};
+document.getElementById('pieZeroBtn').onclick=()=>{pieWheelData.forEach(d=>d.val=0);renderPieWheel();};
+document.getElementById('pieResetBtn').onclick=()=>{
+  [15,12,9,4].forEach((v,i)=>pieWheelData[i].val=v);
+  renderPieWheel();
+};
+
+function renderPieWheel(){
+  const total=pieWheelData.reduce((s,d)=>s+d.val,0);
+  const svg=document.getElementById('pieWheelSvg');
+  const cx=130, cy=130, r=92;
+
+  let out=`<g font-family="Prompt">`;
+  if(total<=0){
+    out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#E3E5F0"/>`;
+    out+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="16" font-weight="600" fill="#636A8C">กดปุ่ม + เพื่อโหวต</text>`;
+  }else{
+    let curAng=0;
+    pieWheelData.forEach((d,i)=>{
+      const deg=(d.val/total)*360;
+      const pct=(d.val/total)*100;
+      if(d.val>0){
+        const midAng=curAng+deg/2;
+        const isExp=explodedIdx===i;
+        const shift=isExp?11:0;
+        const rad=(midAng-90)*Math.PI/180;
+        const tx=Math.cos(rad)*shift;
+        const ty=Math.sin(rad)*shift;
+
+        out+=`<g transform="translate(${tx},${ty})" onclick="explodeSlice(${i})" data-tip="${d.name}: ${d.val} คน (${pct.toFixed(1)}% · ${Math.round(deg)}°)">`;
+        out+=`<path d="${describeArcSlice(cx,cy,r,curAng,curAng+deg)}" fill="${d.color}" stroke="#fff" stroke-width="${isExp?3.5:2}"/>`;
+        if(deg>=25){
+          const lp=polarToCartesian(cx,cy,r*0.62,midAng);
+          out+=`<text x="${lp.x}" y="${lp.y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${Math.round(deg)}°</text>`;
+        }
+        out+=`</g>`;
+        curAng+=deg;
+      }
+    });
+  }
+
+  // ซ้อนไม้โปรแทรกเตอร์ 0°-360°
+  if(showProtractor){
+    out+=`<g opacity="0.88" pointer-events="none">`;
+    out+=`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#1C2140" stroke-width="2" stroke-dasharray="4 3"/>`;
+    for(let a=0;a<360;a+=15){
+      const p1=polarToCartesian(cx,cy,a%45===0?98:105,a);
+      const p2=polarToCartesian(cx,cy,112,a);
+      out+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#1C2140" stroke-width="${a%90===0?2:1}"/>`;
+      if(a%45===0){
+        const pt=polarToCartesian(cx,cy,122,a);
+        out+=`<text x="${pt.x}" y="${pt.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#1C2140">${a}°</text>`;
+      }
+    }
+    out+=`</g>`;
+  }
+  out+=`</g>`;
+  svg.innerHTML=out;
+  bindTooltips(svg);
+
+  // อัปเดตตาราง
+  const tbody=document.getElementById('pieWheelBody');
+  tbody.innerHTML=pieWheelData.map((d,i)=>{
+    const pct=total>0?((d.val/total)*100).toFixed(1):'0.0';
+    const deg=total>0?Math.round((d.val/total)*360*10)/10:0;
+    return `<tr class="${explodedIdx===i?'active-row':''}" onclick="explodeSlice(${i})" style="cursor:pointer">
+      <td><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${d.color};margin-right:6px"></span>${d.name}</td>
+      <td>
+        <button class="v-btn" style="display:inline-grid;width:24px;height:24px;font-size:16px" onclick="event.stopPropagation();adjPieWheel(${i},-1)">−</button>
+        <b style="margin:0 4px">${d.val}</b>
+        <button class="v-btn" style="display:inline-grid;width:24px;height:24px;font-size:16px" onclick="event.stopPropagation();adjPieWheel(${i},1)">+</button>
+      </td>
+      <td style="font-weight:700;color:var(--primary)">${pct}%</td>
+      <td style="font-weight:700;color:#C2410C">${deg}°</td>
+    </tr>`;
+  }).join('');
+
+  // สูตรคำนวณชิ้นที่เลือก
+  const fBox=document.getElementById('pieFormulaBox');
+  if(total>0 && explodedIdx>=0){
+    const d=pieWheelData[explodedIdx];
+    const pct=((d.val/total)*100).toFixed(1);
+    const deg=Math.round((d.val/total)*360*10)/10;
+    fBox.innerHTML=`<b>สูตรของ “${d.name}”:</b> ร้อยละ = (${d.val}÷${total})×100 = <span class="hl">${pct}%</span> · ขนาดมุม = (${d.val}÷${total})×360° = <span class="hl3">${deg}°</span>`;
+  }else{
+    fBox.innerHTML=`รวมข้อมูลทั้งหมด <b>${total} คน</b> · ร้อยละรวม <b>100%</b> · มุมรวม <b>360°</b>`;
+  }
+}
+window.explodeSlice=i=>{explodedIdx=i;renderPieWheel();};
+window.adjPieWheel=(i,delta)=>{
+  pieWheelData[i].val=Math.max(0,pieWheelData[i].val+delta);
+  explodedIdx=i;
+  renderPieWheel();
+};
+renderPieWheel();
+
+/* =========================================================
+   SLIDE 7: Chart Morphing Studio + มินิเกมเลือกกราฟ
+   ========================================================= */
+const morphData=[
+  {q:'ไตรมาส 1',v:20,c:'#4F46E5'},
+  {q:'ไตรมาส 2',v:35,c:'#0EA5A4'},
+  {q:'ไตรมาส 3',v:30,c:'#F59E0B'},
+  {q:'ไตรมาส 4',v:45,c:'#EC4899'}
+];
+let curMorph='bar';
+document.querySelectorAll('#morphTabs .tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('#morphTabs .tab').forEach(b=>b.classList.toggle('on',b===t));
+    curMorph=t.dataset.mmode;
+    renderMorph();
+  };
+});
+function renderMorph(){
+  const svg=document.getElementById('morphSvg');
+  const desc=document.getElementById('morphDesc');
+  const tot=morphData.reduce((s,d)=>s+d.v,0);
+  let out=`<g font-family="Prompt">`;
+
+  if(curMorph==='pic'){
+    // 1 ดาว = 5 เล่ม
+    morphData.forEach((d,i)=>{
+      const y=26+i*54;
+      out+=`<text x="125" y="${y+24}" text-anchor="end" font-size="18" font-weight="600" fill="#1C2140">${d.q}</text>`;
+      const stars=d.v/5;
+      for(let k=0;k<stars;k++){
+        const sx=145+k*44;
+        out+=`<polygon points="${sx+16},${y} ${sx+21},${y+11} ${sx+32},${y+12} ${sx+24},${y+20} ${sx+26},${y+31} ${sx+16},${y+25} ${sx+6},${y+31} ${sx+8},${y+20} ${sx},${y+12} ${sx+11},${y+11}" fill="${d.c}" style="animation:popIn .3s ${k*0.04}s backwards" data-tip="${d.q}: ดาวที่ ${k+1} (5 เล่ม)"/>`;
+      }
+      out+=`<text x="610" y="${y+24}" text-anchor="end" font-size="18" font-weight="700" fill="${d.c}">${d.v} เล่ม</text>`;
+    });
+    out+=`<text x="320" y="256" text-anchor="middle" font-size="16" font-weight="600" fill="#636A8C">ข้อกำหนด: 1 ดาว = 5 เล่ม</text>`;
+    desc.innerHTML='<b>มุมมองรูปภาพ:</b> ดึงดูดความสนใจ เห็นจำนวนเป็นกลุ่มก้อนชัดเจน';
+  }else if(curMorph==='bar'){
+    const x0=70,y0=225,w=510,h=175;
+    out+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#1C2140" stroke-width="2.5"/>`;
+    morphData.forEach((d,i)=>{
+      const cx=x0+(w/4)*i+(w/8);
+      const bh=(d.v/50)*h;
+      out+=`<rect x="${cx-34}" y="${y0-bh}" width="68" height="${bh}" rx="10" fill="${d.c}" data-tip="${d.q}: ${d.v} เล่ม"/>`;
+      out+=`<text x="${cx}" y="${y0-bh-8}" text-anchor="middle" font-size="18" font-weight="700" fill="${d.c}">${d.v} เล่ม</text>`;
+      out+=`<text x="${cx}" y="${y0+26}" text-anchor="middle" font-size="17" font-weight="600" fill="#1C2140">${d.q}</text>`;
+    });
+    desc.innerHTML='<b>มุมมองแผนภูมิแท่ง:</b> เปรียบเทียบได้ทันทีว่าไตรมาส 4 อ่านมากที่สุด (45 เล่ม)';
+  }else if(curMorph==='line'){
+    const x0=85,y0=225,w=470,h=175;
+    out+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#1C2140" stroke-width="2.5"/>`;
+    const pts=morphData.map((d,i)=>({x:x0+(w/3)*i,y:y0-(d.v/50)*h,v:d.v,q:d.q,c:d.c}));
+    const pathD=pts.map((p,i)=>(i===0?'M':'L')+`${p.x} ${p.y}`).join(' ');
+    out+=`<path d="${pathD}" fill="none" stroke="#4F46E5" stroke-width="5" stroke-linecap="round"/>`;
+    pts.forEach(p=>{
+      out+=`<circle cx="${p.x}" cy="${p.y}" r="10" fill="#fff" stroke="${p.c}" stroke-width="4.5" data-tip="${p.q}: ${p.v} เล่ม"/>`;
+      out+=`<text x="${p.x}" y="${p.y-15}" text-anchor="middle" font-size="18" font-weight="700" fill="${p.c}">${p.v}</text>`;
+      out+=`<text x="${p.x}" y="${y0+26}" text-anchor="middle" font-size="17" font-weight="600" fill="#1C2140">${p.q}</text>`;
+    });
+    desc.innerHTML='<b>มุมมองกราฟเส้น:</b> เห็นแนวโน้มการอ่านที่เพิ่มขึ้นและลดลงต่อเนื่องตลอดปี';
+  }else{
+    let ang=0;
+    morphData.forEach((d,i)=>{
+      const deg=(d.v/tot)*360, pct=((d.v/tot)*100).toFixed(1);
+      out+=`<path d="${describeArcSlice(220,135,108,ang,ang+deg)}" fill="${d.c}" stroke="#fff" stroke-width="3" data-tip="${d.q}: ${pct}% (${Math.round(deg)}°)"/>`;
+      const mid=polarToCartesian(220,135,66,ang+deg/2);
+      out+=`<text x="${mid.x}" y="${mid.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${pct}%</text>`;
+      const ly=55+i*48;
+      out+=`<rect x="375" y="${ly}" width="18" height="18" rx="5" fill="${d.c}"/>`;
+      out+=`<text x="402" y="${ly+15}" font-size="17" font-weight="600" fill="#1C2140">${d.q}: ${d.v} เล่ม (${Math.round(deg)}°)</text>`;
+      ang+=deg;
+    });
+    desc.innerHTML='<b>มุมมองแผนภูมิรูปวงกลม:</b> เห็นสัดส่วนของแต่ละไตรมาสเทียบกับยอดรวมทั้งปี 130 เล่ม';
+  }
+  out+=`</g>`;
+  svg.innerHTML=out;
+  bindTooltips(svg);
+}
+renderMorph();
+
+/* มินิเกมเลือกกราฟ 3 สถานการณ์ */
+const matchQs=[
+  {q:'1) อัตราการเต้นของหัวใจขณะวิ่งทุกๆ 5 นาที',ans:'กราฟเส้น',opts:['แผนภูมิแท่ง','กราฟเส้น','วงกลม']},
+  {q:'2) สัดส่วนเวลาทำกิจกรรมใน 1 วัน (24 ชม.)',ans:'วงกลม',opts:['รูปภาพ','กราฟเส้น','วงกลม']},
+  {q:'3) เปรียบเทียบคะแนนสอบกลางภาค 5 วิชา',ans:'แผนภูมิแท่ง',opts:['แผนภูมิแท่ง','กราฟเส้น','วงกลม']}
+];
+const gmWrap=document.getElementById('chartMatchGame');
+matchQs.forEach((m,idx)=>{
+  const row=document.createElement('div');
+  row.style.cssText='background:#fff;padding:8px 12px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18.5px';
+  row.innerHTML=`<span>${m.q}</span><div style="display:flex;gap:5px;flex:none">${m.opts.map(o=>`<button class="btn ghost sm" style="padding:4px 10px" onclick="checkMatch(this,'${o}','${m.ans}')">${o}</button>`).join('')}</div>`;
+  gmWrap.appendChild(row);
+});
+window.checkMatch=(btn,pick,ans)=>{
+  const box=btn.parentElement;
+  box.querySelectorAll('button').forEach(b=>{b.style.background='';b.style.color='';});
+  if(pick===ans){
+    btn.style.background='var(--good)';btn.style.color='#fff';
+  }else{
+    btn.style.background='var(--bad)';btn.style.color='#fff';
+  }
+};
+
+/* =========================================================
+   SLIDE 8: Interactive Misleading Graph Detector
+   ========================================================= */
+let isMisleading=true;
+document.getElementById('toggleMisleadBtn').onclick=function(){
+  isMisleading=!isMisleading;
+  this.textContent=isMisleading?'สลับดูแกนปกติ (เริ่มที่ 0)':'สลับดูแกนลวงตา (เริ่มที่ 90)';
+  this.classList.toggle('active-pill',!isMisleading);
+  renderMislead();
+};
+function renderMislead(){
+  const svg=document.getElementById('misleadSvg');
+  const txt=document.getElementById('misleadText');
+  const brands=[{n:'ยี่ห้อ A',v:92,c:'#0EA5A4'},{n:'ยี่ห้อ B',v:98,c:'#4F46E5'}];
+  const minY=isMisleading?90:0, maxY=100;
+  const x0=90, y0=126, w=420, h=102;
+  let out=`<g font-family="Prompt">`;
+  for(let i=0;i<=2;i++){
+    const y=y0-(h*i/2);
+    const val=minY+((maxY-minY)*i/2);
+    out+=`<line x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}" stroke="#E3E5F0" stroke-width="1.5"/>`;
+    out+=`<text x="${x0-10}" y="${y+5}" text-anchor="end" font-size="14" font-weight="600" fill="${isMisleading&&i===0?'#DC2626':'#636A8C'}">${val}%</text>`;
+  }
+  out+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#1C2140" stroke-width="2"/>`;
+  brands.forEach((b,i)=>{
+    const cx=x0+130+i*180;
+    const bh=((b.v-minY)/(maxY-minY))*h;
+    out+=`<rect x="${cx-40}" y="${y0-bh}" width="80" height="${bh}" rx="8" fill="${b.c}"/>`;
+    out+=`<text x="${cx}" y="${y0-bh-6}" text-anchor="middle" font-size="16" font-weight="700" fill="${b.c}">${b.v}%</text>`;
+    out+=`<text x="${cx}" y="${y0+20}" text-anchor="middle" font-size="16" font-weight="600" fill="#1C2140">${b.n}</text>`;
+  });
+  out+=`</g>`;
+  svg.innerHTML=out;
+
+  if(isMisleading){
+    txt.style.background='var(--bad-soft)';
+    txt.innerHTML=`<b style="color:var(--bad)">✗ ลวงตา:</b> แกนตั้งเริ่มที่ <b>90%</b> ทำให้ยี่ห้อ B (98%) ดูสูงกว่ายี่ห้อ A (92%) ถึง 4 เท่า ทั้งที่ต่างกันแค่ 6%`;
+  }else{
+    txt.style.background='var(--good-soft)';
+    txt.innerHTML=`<b style="color:var(--good)">✓ ความจริง:</b> เมื่อแกนตั้งเริ่มที่ <b>0%</b> จะเห็นว่าทั้งสองยี่ห้อมีคุณภาพใกล้เคียงกันมาก`;
+  }
+}
+renderMislead();
+
+/* =========================================================
+   SLIDE 9: ควิซ 8 ข้อ พร้อมภาพกราฟประกอบจริง
+   ========================================================= */
+const Q=[
+ {t:'mc',q:'ข้อใดเป็น <b>คำถามทางสถิติ</b>',
+  o:['โรงเรียนของเรามีครูทั้งหมดกี่คน','นักเรียนชั้น ม.1 ชอบอ่านหนังสือประเภทใดมากที่สุด','จังหวัดเชียงใหม่อยู่ภาคใดของประเทศไทย','เดือนสิงหาคมมีทั้งหมดกี่วัน'],a:1,
+  e:'คำถามทางสถิติต้องเก็บข้อมูลจากหลายคนและคาดการณ์คำตอบที่หลากหลายได้ (แต่ละคนชอบหนังสือต่างกัน)'},
+ {t:'fill',q:'จากแผนภูมิรูปภาพ กำหนดให้ <span class="m">1 รูป = 6 คน</span> กลุ่มนี้มีนักเรียนทั้งหมดกี่คน',
+  vis:`<svg viewBox="0 0 280 120" width="260"><defs><clipPath id="qClip"><rect x="0" y="0" width="16" height="36"/></clipPath></defs><g font-family="Prompt"><text x="140" y="24" text-anchor="middle" font-size="15" font-weight="600" fill="#4F46E5">จำนวนนักเรียน (1 รูป = 6 คน)</text><circle cx="45" cy="68" r="16" fill="#0EA5A4"/><circle cx="95" cy="68" r="16" fill="#0EA5A4"/><circle cx="145" cy="68" r="16" fill="#0EA5A4"/><circle cx="195" cy="68" r="16" fill="#0EA5A4"/><circle cx="245" cy="68" r="16" fill="#E2E8F0"/><g transform="translate(229,52)" clip-path="url(#qClip)"><circle cx="16" cy="16" r="16" fill="#0EA5A4"/></g><text x="140" y="108" text-anchor="middle" font-size="14" fill="#636A8C">มี 4 รูปเต็ม กับ 1 ครึ่งรูป</text></g></svg>`,
+  a:['27','27 คน'],
+  e:'4 รูปครึ่ง = 4.5 × 6 = 27 คน (4×6 = 24 และครึ่งรูป = 3 รวมเป็น 27 คน)'},
+ {t:'mc',q:'การนำเสนอข้อมูลชุดใดเหมาะสมกับการใช้ <b>กราฟเส้น</b> มากที่สุด',
+  o:['จำนวนนักเรียนแยกตามกรุ๊ปเลือด','สัดส่วนรายจ่ายในครอบครัว','อุณหภูมิเฉลี่ยของจังหวัดภูเก็ตในแต่ละเดือนของปี','จำนวนสัตว์เลี้ยงชนิดต่างๆ ของนักเรียน'],a:2,
+  e:'กราฟเส้นเหมาะกับข้อมูลที่แสดงแนวโน้มการเปลี่ยนแปลงตามลำดับเวลา (แต่ละเดือนของปี)'},
+ {t:'fill',q:'จากกราฟเส้น ยอดขายช่วง <b>10:00 น.</b> กับ <b>12:00 น.</b> ต่างกันกี่แก้ว',
+  vis:`<svg viewBox="0 0 280 130" width="260"><g font-family="Prompt"><line x1="30" y1="100" x2="250" y2="100" stroke="#1C2140" stroke-width="2"/><path d="M 60 80 L 140 65 L 220 25" fill="none" stroke="#4F46E5" stroke-width="4"/><circle cx="60" cy="80" r="6" fill="#4F46E5"/><text x="60" y="70" text-anchor="middle" font-size="13" font-weight="700">15</text><text x="60" y="118" text-anchor="middle" font-size="13">08:00</text><circle cx="140" cy="65" r="6" fill="#F59E0B"/><text x="140" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">22</text><text x="140" y="118" text-anchor="middle" font-size="13">10:00</text><circle cx="220" cy="25" r="6" fill="#F59E0B"/><text x="220" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">48</text><text x="220" y="118" text-anchor="middle" font-size="13">12:00</text></g></svg>`,
+  a:['26','26 แก้ว'],
+  e:'เวลา 12:00 น. ขายได้ 48 แก้ว และเวลา 10:00 น. ขายได้ 22 แก้ว → ต่างกัน 48 − 22 = 26 แก้ว'},
+ {t:'mc',q:'ในแผนภูมิรูปวงกลม ข้อมูลที่มีสัดส่วน <span class="m">25%</span> จะมี<b>ขนาดมุมที่จุดศูนย์กลาง</b>กี่องศา',
+  o:['25°','45°','90°','180°'],a:2,
+  e:'ขนาดมุม = (25 ÷ 100) × 360° = 90°'},
+ {t:'fill',q:'นักเรียน 60 คน เดินทางโดยรถประจำทาง 15 คน ในแผนภูมิรูปวงกลมจะใช้<b>ขนาดมุม</b>กี่องศา <span class="small">(ตอบเฉพาะตัวเลข)</span>',
+  vis:`<svg viewBox="0 0 240 130" width="220"><g font-family="Prompt"><circle cx="120" cy="65" r="52" fill="#E3E5F0"/><path d="M 120 65 L 120 13 A 52 52 0 0 1 172 65 Z" fill="#4F46E5"/><text x="142" y="48" font-size="13" font-weight="700" fill="#fff">?°</text><text x="120" y="128" text-anchor="middle" font-size="13" fill="#636A8C">15 คน จากทั้งหมด 60 คน</text></g></svg>`,
+  a:['90'],
+  e:'ขนาดมุม = (15 ÷ 60) × 360° = 90°'},
+ {t:'mc',q:'แผนภูมิรูปวงกลมแสดงเงินออมทั้งหมด 1,200 บาท ส่วนของค่าขนมมีมุมที่จุดศูนย์กลาง <span class="m">120°</span> ค่าขนมเป็นเงินกี่บาท',
+  o:['120 บาท','300 บาท','400 บาท','600 บาท'],a:2,
+  e:'ค่าขนม = (120° ÷ 360°) × 1,200 = (1/3) × 1,200 = 400 บาท'},
+ {t:'fill',q:'กลุ่มชมรมดนตรีคิดเป็น <span class="m">15%</span> ของนักเรียนทั้งหมด ถ้าชมรมดนตรีมี 30 คน นักเรียนทั้งหมดมีกี่คน',a:['200'],
+  e:'ทั้งหมด = (30 × 100) ÷ 15 = 200 คน'}
+];
+let qi=0,score=0,res=[];
+const qz=document.getElementById('quiz');
+const norm=s=>String(s).replace(/\s|,|คน|บาท|องศา|แก้ว|%|°/g,'');
+function renderQ(){
+  if(qi>=Q.length)return renderScore();
+  const q=Q[qi];
+  let html=`<div class="qhead"><span>ข้อ ${qi+1} จาก ${Q.length}</span><div class="dots">${Q.map((_,i)=>`<span class="${res[i]===true?'ok':res[i]===false?'no':i===qi?'cur':''}"></span>`).join('')}</div><span id="qsc">คะแนน ${score}</span></div>
+  <div class="qbody ${q.vis?'has-vis':''}">
+    <div class="qtext"><span class="qtype">${q.t==='mc'?'เลือกตอบ':'เติมคำตอบ'}</span>${q.q}</div>
+    ${q.vis?`<div class="qvis">${q.vis}</div>`:''}
+  </div>`;
+  if(q.t==='mc')html+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="lt">${'กขคง'[i]}</span>${o}</button>`).join('')}</div>`;
+  else html+=`<div class="fill"><input id="qin" placeholder="พิมพ์คำตอบ" autocomplete="off"><button class="btn" id="qchk">ตรวจคำตอบ</button></div>`;
+  html+=`<div class="fb" id="qfb"></div><div class="qnav"><button class="btn" id="qnext" style="display:none">${qi===Q.length-1?'ดูคะแนน':'ข้อถัดไป →'}</button></div>`;
+  qz.innerHTML=html;
+  if(q.t==='mc')qz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i===q.a,b));
+  else{const inp=document.getElementById('qin');
+    const go=()=>{if(!inp.value.trim())return;const v=norm(inp.value);answer(q.a.some(a=>norm(a)===v||(!isNaN(parseFloat(v))&&parseFloat(v)===parseFloat(norm(a)))));};
+    document.getElementById('qchk').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});}
+  document.getElementById('qnext').onclick=()=>{qi++;renderQ();};
+  protectWords(qz);
+}
+function answer(ok,btn){
+  const q=Q[qi];res[qi]=ok;if(ok)score++;
+  if(q.t==='mc'){qz.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('ok');});if(!ok)btn.classList.add('no');}
+  else{document.getElementById('qin').disabled=true;document.getElementById('qchk').disabled=true;}
+  const fb=document.getElementById('qfb');
+  fb.className='fb show '+(ok?'ok':'no');
+  fb.innerHTML=`<b>${ok?'✓ ถูกต้อง!':'✗ ยังไม่ถูก'}</b>${!ok&&q.t==='fill'?` คำตอบคือ <b>${q.a[0]}</b>`:''}<br>${q.e}`;
+  document.getElementById('qnext').style.display='';
+  document.getElementById("qsc").textContent='คะแนน '+score;
+  qz.querySelectorAll('.dots span')[qi].className=ok?'ok':'no';
+  protectWords(fb);
+}
+function renderScore(){
+  const msg=score===8?'ยอดเยี่ยม! เข้าใจสถิติ (1) ครบทุกเรื่อง':score>=6?'เก่งมาก! ทบทวนข้อที่พลาดอีกนิด':score>=4?'ผ่านครึ่งทางแล้ว ลองย้อนดูสไลด์อีกครั้ง':'ไม่เป็นไร ทบทวนเนื้อหาแล้วลองใหม่นะ';
+  qz.innerHTML=`<div class="score"><div class="dots">${res.map(r=>`<span class="${r?'ok':'no'}"></span>`).join('')}</div>
+   <div class="big">${score}<span style="font-size:60px;color:var(--muted)"> / ${Q.length}</span></div><p>${msg}</p>
+   <button class="btn" id="qre">ทำควิซใหม่</button></div>`;
+  document.getElementById('qre').onclick=()=>{qi=0;score=0;res=[];renderQ();};
+}
+renderQ();
+</script>
+</body>
+</html>
