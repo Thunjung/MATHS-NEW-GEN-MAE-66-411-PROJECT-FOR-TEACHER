@@ -550,6 +550,33 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 .timeline-table thead{background:#483575;color:#fff}
 .timeline-table tbody th{white-space:nowrap;color:#483575}
 .timeline-table tbody tr:nth-child(even){background:#f1ecfb}
+.timeline-table tbody .timeline-milestone{
+ background:linear-gradient(95deg,#e7dbff,#f5eeff 58%,#eef6ff);
+}
+.timeline-table .timeline-milestone :is(th,td){border-block:1px solid #bda4ed}
+.timeline-milestone td:nth-child(2){color:#44266f;font-weight:800}
+.timeline-milestone-date{
+ display:inline-flex;align-items:center;gap:.4em;padding:.16em .5em;
+ border:2px solid #9060dc;border-radius:.55em;
+ background:linear-gradient(135deg,#fff 10%,#f0e4ff);
+ color:#3e1d70;font-weight:800;
+ box-shadow:inset 0 0 0 1px #ffffffc9,0 0 .65em #ab74ed80;
+}
+.timeline-sparkles{position:relative;display:inline-block;width:1em;height:1.1em;color:#7746c2}
+.timeline-sparkles::before,.timeline-sparkles::after{
+ content:"";position:absolute;display:block;background:currentColor;
+ clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+ animation:timeline-twinkle 1.8s ease-in-out 2 both;
+}
+.timeline-sparkles::before{width:.75em;height:.75em;left:0;top:.3em}
+.timeline-sparkles::after{width:.42em;height:.42em;right:0;top:0;animation-delay:.35s}
+@keyframes timeline-twinkle{
+ 0%,100%{opacity:.72;transform:scale(.82)}
+ 45%{opacity:1;transform:scale(1.2)}
+}
+@media (prefers-reduced-motion:reduce){
+ .timeline-sparkles::before,.timeline-sparkles::after{animation:none}
+}
 
 .timeline-popup-nav:not([hidden]){
  position:absolute;right:calc(50% + min(560px,41vw) + 12px);top:50%;
@@ -661,7 +688,7 @@ const lessonContent = [
  {
   problem: 'ไม่เข้าใจตัวแปร ตีความโจทย์ยาก และไม่เข้าใจสมบัติการเท่ากันของสมการ',
   medium: 'ตาชั่งสมดุลจำลอง',
-  outcome: 'ฝึกอธิบายหลักสมดุล แก้สมการและโจทย์ปัญหา และปรับวิธีแก้เมื่อพบข้อผิดพลาดผ่านตาชั่งสมดุลจำลอง'
+  outcome: 'ฝึกอธิบายสมบัติการเท่ากันของสมการ แก้สมการและโจทย์ปัญหา และปรับวิธีแก้เมื่อพบข้อผิดพลาดผ่านตาชั่งสมดุลจำลอง'
  },
  {
   problem: 'เข้าใจแนวคิดพื้นฐานคลาดเคลื่อน ตีความโจทย์และเชื่อมโยงความสัมพันธ์ผิด ทำให้คำนวณคลาดเคลื่อน',
@@ -860,7 +887,7 @@ const roadmapSchedule = [
  ['3 ธันวาคม 2569','วางแผนการดำเนินงานระยะพัฒนา','กำหนดแผนปฏิบัติงานและตัวชี้วัดความสำเร็จทั้งหมดภายหลังการสอบเสนอหัวข้อ'],
  ['4 – 10 ธันวาคม 2569','ตรวจสอบความพร้อมของสื่อนำเสนอ','ตรวจสอบความถูกต้องของเนื้อหา ระบบการทำงาน และความเรียบร้อยของเว็บไซต์นำเสนอหัวข้อโครงงาน'],
  ['11 ธันวาคม 2569','ซักซ้อมการนำเสนอและรับข้อเสนอแนะ','ซ้อมนำเสนอโครงร่างโครงงานเพื่อรับฟังข้อเสนอแนะและนำไปปรับปรุงให้สมบูรณ์'],
- ['12 ธันวาคม 2569','สอบนำเสนอหัวข้อโครงงาน','นำเสนอเค้าโครงและแนวทางการพัฒนานวัตกรรมต่อคณะกรรมการ'],
+ ['12 ธันวาคม 2569','สอบนำเสนอหัวข้อโครงงาน','นำเสนอเค้าโครงและแนวทางการพัฒนานวัตกรรมต่อคณะกรรมการ', true],
  ['13 – 24 ธันวาคม 2569','พัฒนาเว็บไซต์นวัตกรรม MNG','ดำเนินการออกแบบ พัฒนาระบบ และจัดทำเนื้อหาภายในเว็บไซต์ MNG อย่างเต็มรูปแบบ'],
  ['25 – 30 ธันวาคม 2569','ทดสอบระบบและประเมินเบื้องต้น','ทดลองใช้งานเว็บไซต์เพื่อตรวจสอบข้อผิดพลาด พร้อมขอรับคำแนะนำเพิ่มเติมก่อนนำไปใช้จริง'],
  ['5 มกราคม 2570','ส่งมอบนวัตกรรมสู่กลุ่มเป้าหมาย','นำนวัตกรรมเว็บไซต์ MNG ไปส่งมอบและทดลองใช้จัดการเรียนรู้กับนักเรียนชั้นมัธยมศึกษาปีที่ 1 โรงเรียนสาธิตเทศบาลวัดเพชรจริก'],
@@ -885,7 +912,11 @@ const timelineDetails = (schedule = roadmapSchedule) => `
  <div class="timeline-table-wrap" tabindex="0" role="region" aria-label="กำหนดการโครงงาน">
   <table class="timeline-table">
    <thead><tr><th scope="col">วัน / เดือน / ปี</th><th scope="col">ขั้นตอนการดำเนินงาน</th><th scope="col">รายละเอียดกิจกรรม</th></tr></thead>
-   <tbody>${schedule.map(([date,step,detail]) => `<tr><th scope="row">${date}</th><td>${step}</td><td>${detail}</td></tr>`).join('')}</tbody>
+   <tbody>${schedule.map(([date,step,detail,isMilestone]) => `
+    <tr${isMilestone ? ' class="timeline-milestone"' : ''}>
+     <th scope="row">${isMilestone ? `<span class="timeline-milestone-date">${date}<span class="timeline-sparkles" aria-hidden="true"></span></span>` : date}</th>
+     <td>${step}</td><td>${detail}</td>
+    </tr>`).join('')}</tbody>
   </table>
  </div>`;
 const T={
