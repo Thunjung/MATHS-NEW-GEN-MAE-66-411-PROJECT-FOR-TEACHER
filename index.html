@@ -330,7 +330,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 .sl:has(.background-orbit,.baseline-demo){--slide-ink:#145272;--slide-tint:#d7efff;--slide-line:#83bddc}
 .sl:has(.course-grid){--slide-ink:#573276;--slide-tint:#ede1fc;--slide-line:#bfa0d9}
 .sl:has(.lesson-layout){--slide-ink:#403082;--slide-tint:#e2dcff;--slide-line:#a99bdf}
-.sl:has(.procedure-steps,.procedure-table){--slide-ink:#234a73;--slide-tint:#d9e9ff;--slide-line:#91afd8}
+.sl:has(.procedure-steps,.procedure-table,.workflow-path){--slide-ink:#234a73;--slide-tint:#d9e9ff;--slide-line:#91afd8}
 .sl:has(.outcomes-layout){--slide-ink:#68346c;--slide-tint:#f6dff3;--slide-line:#d1a0cb}
 .slide-heading{position:relative;margin-bottom:2.15cqw;padding-bottom:1.05cqw;border-bottom:1px solid var(--slide-line)}
 .sl:has(.lesson-layout,.baseline-demo,.outcomes-layout) .slide-heading{margin-bottom:1.1cqw}
@@ -361,12 +361,72 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 .lesson-notes section{background:#faf8ff;border-color:#cfc2eb}
 .lesson-notes .lesson-objectives{background:linear-gradient(135deg,#e9defb,#e1e9ff);border-color:#b5a0de}
 .lesson-objectives .lesson-outcome{border-color:#bea8df}
+.lesson-notes .lesson-responsibility{padding:.8cqw 1.25cqw;border-color:#c4b8de;background:#faf8ff}
+.lesson-responsibility h4{margin-bottom:.5cqw;color:#403082}
+.lesson-keywords{display:flex;flex-wrap:wrap;gap:.36cqw .45cqw;margin:0;padding:0;list-style:none}
+.lesson-keywords li{padding:.18cqw .58cqw;border-radius:.4cqw;background:#eee8f7;color:#392655;font:700 1.24cqw/1.35 var(--b)}
 .procedure-steps li{background:linear-gradient(115deg,#f9fcff,#e8f0ff);border-color:#b1c6e0}
 .procedure-steps .procedure-number,.outcomes-list .procedure-number{display:grid;place-items:center;border-radius:.55cqw;padding:.25cqw .5cqw;align-self:start;font-variant-numeric:tabular-nums}
 .procedure-table{border-color:#a7bfdf;background:#fcfdff}
 .procedure-table thead{background:#263c65;color:#fff}
 .procedure-table tbody tr:nth-child(even){background:#edf4ff}
 .procedure-table tbody tr:hover{background:#e1ecff}
+.sl .workflow-path{
+ --workflow-gap:2.35cqw;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ gap:var(--workflow-gap);margin:.2cqw 0 0;padding:1.3cqw;list-style:none;
+ border:1px solid #c2d2ee;border-radius:1.85cqw;
+ background:linear-gradient(140deg,#f2f7ff,#eef1fc 56%,#edf8f8);
+}
+.workflow-path li{
+ --step-ink:#254d83;--step-bg:#eef5ff;--step-border:#a9c5e9;
+ position:relative;display:grid;border:1px solid var(--step-border);border-radius:1.25cqw;
+ color:var(--step-ink);background:linear-gradient(145deg,#fff,var(--step-bg) 76%);
+}
+.workflow-button{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ gap:.42cqw;padding:1.3cqw;border:0;border-radius:inherit;
+ background:transparent;color:inherit;text-align:left;
+}
+.workflow-button:hover{background:#6484b218}
+.workflow-button:is(:focus-visible,[aria-expanded="true"]){outline:2px solid #5681bf;outline-offset:2px}
+.workflow-path li:nth-child(n+3){--step-ink:#493482;--step-bg:#f2edff;--step-border:#c4b3e9}
+.workflow-path li:nth-child(n+5){--step-ink:#215e66;--step-bg:#eaf7f6;--step-border:#a5d2d4}
+.workflow-path li:nth-child(5){grid-area:2/4}
+.workflow-path li:nth-child(6){grid-area:2/3}
+.workflow-path li:nth-child(7){grid-area:2/1/3/3}
+.workflow-path li:last-child{
+ --step-ink:#fff;--step-bg:#263f70;--step-border:#263f70;
+ background:
+  radial-gradient(ellipse at 100% 100%,#68b9cf60,transparent 47%),
+  linear-gradient(120deg,#1c3057,#304783 72%,#335d84);
+}
+.workflow-path li:last-child .workflow-button{padding-inline:1.8cqw}
+.workflow-path li:last-child strong{font-size:2.25cqw}
+.workflow-path li:last-child .workflow-key{color:#d8eaff}
+.workflow-number{
+ display:grid;place-items:center;width:2.55cqw;height:2.55cqw;border-radius:50%;
+ background:var(--step-ink);color:var(--step-bg);font:800 1.35cqw/1 var(--d);
+}
+.workflow-path strong{font:800 1.8cqw/1.12 var(--d);text-wrap:balance}
+.workflow-label{font:700 1.26cqw/1.3 var(--b)}
+.workflow-key{font:600 1.1cqw/1.35 var(--b)}
+.workflow-arrow{
+ position:absolute;top:50%;left:100%;width:var(--workflow-gap);height:.18cqw;
+ background:linear-gradient(90deg,#92aada,#527aaa);color:#527aaa;
+}
+.workflow-arrow::after{
+ content:"";position:absolute;right:.24cqw;top:50%;width:.56cqw;height:.56cqw;
+ border-top:2px solid currentColor;border-right:2px solid currentColor;
+ transform:translateY(-50%) rotate(45deg);
+}
+.workflow-path li:nth-child(4) .workflow-arrow{
+ top:100%;left:50%;transform:rotate(90deg);transform-origin:left center;
+}
+.workflow-path li:nth-child(n+5) .workflow-arrow{
+ right:100%;left:auto;transform:rotate(180deg);
+}
 .procedure-preview-trigger{
  display:inline-flex;padding:0;border:0;background:none;color:#243e68;
  font:800 2.05cqw/1.24 var(--d);cursor:pointer;text-align:left;text-decoration:none;
@@ -403,6 +463,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
   position:static;transform:none;width:auto;grid-template-columns:repeat(6,minmax(0,1fr));
   gap:5px;margin-bottom:5px;
  }
+ .tool-preview-nav[data-preview-group="workflow"]{grid-template-columns:repeat(7,minmax(0,1fr))}
  .tool-preview-count{grid-column:1/-1}
  .tool-preview-close{top:auto;bottom:8px}
  .tool-preview-content{padding-bottom:38px}
@@ -414,6 +475,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
  margin:0 0 clamp(9px,1.2vw,16px);padding-inline:30px;text-align:center;text-wrap:balance;
  color:#332552;font:850 clamp(20px,2.4vw,36px)/1.22 var(--d);
 }
+#toolPreview [hidden]{display:none}
+.workflow-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,14px)}
+.workflow-comparison figure{min-width:0;margin:0;overflow:hidden;border:1px solid #cfc2e8;border-radius:10px;background:#fff}
+#toolPreview .workflow-comparison img{width:100%;border-radius:0;aspect-ratio:960/650;object-fit:contain}
+.workflow-comparison figcaption{
+ padding:.6em .4em;text-align:center;color:#342553;background:#f0eafd;
+ font:800 clamp(12px,1.33vw,18px)/1.35 var(--b);
+}
+@media(max-width:650px){.workflow-comparison{grid-template-columns:1fr}}
 #toolPreview img{display:block;width:auto;max-width:100%;max-height:min(63svh,calc(87svh - 7rem));height:auto;margin-inline:auto;object-fit:contain;border-radius:8px}
 @media(max-width:650px){#toolPreview img{max-height:42svh}}
 .tool-preview-description{
@@ -446,6 +516,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
  position:absolute;inset:0;
  mask-image:linear-gradient(to right,transparent 59%,#000 64%);
 }
+.section-divider-copy{position:relative}
+.section-divider-copy .section-divider-translation{max-width:56%;text-wrap:pretty}
+.section-divider-translation{margin:.65cqw 0 0;color:#d9e2f9;font:600 1.85cqw/1.45 var(--b)}
+.section-divider > .section-divider-translation{position:absolute;top:64%;left:5.2cqw;margin:0}
+.slide-heading-translation{margin:.4cqw 0 0;color:var(--slide-ink);font:600 1.55cqw/1.45 var(--b)}
 .section-divider h3{
  position:relative;width:57%;margin:0;color:#f8f6ff;
  font:800 5.15cqw/1.04 var(--d);letter-spacing:-.04em;
@@ -674,40 +749,59 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
  <div class="tool-preview-content">
   <p id="toolPreviewCaption"></p>
   <img id="toolPreviewImage" alt="">
+  <div data-comparison-step="1" class="workflow-comparison" hidden>
+   <figure><img data-src="img/login-flow-html.png" alt="แบบฟอร์มเข้าสู่ระบบที่ใช้ HTML อย่างเดียว"><figcaption>01 · โครง HTML</figcaption></figure>
+   <figure><img data-src="img/login-flow-css.png" alt="แบบฟอร์มเข้าสู่ระบบที่จัดวางด้วย CSS เบื้องต้น"><figcaption>02 · จัดหน้าด้วย CSS</figcaption></figure>
+   <figure><img data-src="img/login-flow-final.png" alt="หน้าเข้าสู่ระบบจริงของต้นแบบ MNG"><figcaption>03 · หน้าจอต้นแบบ MNG</figcaption></figure>
+  </div>
+  <div data-comparison-step="2" class="workflow-comparison" hidden>
+   <figure><img data-src="img/navigation-flow-html.png" alt="โครงเมนูและรายการบทเรียนที่ใช้ HTML อย่างเดียว"><figcaption>01 · โครง HTML</figcaption></figure>
+   <figure><img data-src="img/navigation-flow-css.png" alt="เมนูด้านข้างและรายการบทเรียนที่จัดวางด้วย CSS"><figcaption>02 · จัดหน้าด้วย CSS</figcaption></figure>
+   <figure><img data-src="img/navigation-flow-final.png" alt="หน้าหลักนักเรียนของ MNG พร้อมแถบเมนูด้านบน"><figcaption>03 · หน้าจอต้นแบบ MNG</figcaption></figure>
+  </div>
+  <div data-comparison-step="5" class="workflow-comparison" hidden>
+   <figure><img data-src="img/mng-teacher-preview.png" alt="หน้าครูและ Admin สำหรับสาธิตการดูคะแนน"><figcaption>01 · หน้าครูในต้นแบบ</figcaption></figure>
+   <figure><img data-src="img/data-storage-flow.png" alt="ผังส่งผลจากเว็บ MNG ผ่าน Google Apps Script ไปบันทึกใน Google Sheets"><figcaption>02 · กระบวนการส่งข้อมูล</figcaption></figure>
+   <figure><img data-src="img/data-storage-table.png" alt="ตัวอย่างตาราง Google Sheets ที่เก็บรหัส ห้อง บทเรียน คะแนน และเวลาส่ง"><figcaption>03 · ตารางคะแนนตัวอย่าง</figcaption></figure>
+  </div>
   <p class="tool-preview-description" id="toolPreviewDescription" lang="th"></p>
  </div>
- <button type="button" class="tool-preview-close" id="toolPreviewClose" aria-label="ปิดภาพเครื่องมือ">×</button>
+ <button type="button" class="tool-preview-close" id="toolPreviewClose" aria-label="ปิดรายละเอียด">×</button>
 </aside>
 <aside popover="manual" id="courseDetails" aria-labelledby="courseDetailsTitle"><h4 id="courseDetailsTitle"></h4><p id="courseDescription"></p></aside>
 <script>
 {
 const $=id=>document.getElementById(id);
 const ph=t=>`<div class="ph">${t}</div>`, ln='<div class="ln"></div><div class="ln s"></div>';
-const S=(k,h,body)=>`<div class="sl"><header class="slide-heading"><div class="slide-heading-copy">${k ? `<div class="k">${k}</div>` : ''}<h3>${h}</h3></div>${slideHeadingIcon(h)}</header>${body}</div>`;
+const S=(k,h,body,translation = '')=>`<div class="sl"><header class="slide-heading"><div class="slide-heading-copy">${k ? `<div class="k">${k}</div>` : ''}<h3>${h}</h3>${translation ? `<p class="slide-heading-translation" lang="th">${translation}</p>` : ''}</div>${slideHeadingIcon(h)}</header>${body}</div>`;
 const lessonContent = [
  {
   problem: 'ไม่เข้าใจตัวแปร ตีความโจทย์ยาก และไม่เข้าใจสมบัติการเท่ากันของสมการ',
   medium: 'ตาชั่งสมดุลจำลอง',
-  outcome: 'ฝึกอธิบายสมบัติการเท่ากันของสมการ แก้สมการและโจทย์ปัญหา และปรับวิธีแก้เมื่อพบข้อผิดพลาดผ่านตาชั่งสมดุลจำลอง'
+  outcome: 'ฝึกอธิบายสมบัติการเท่ากันของสมการ แก้สมการและโจทย์ปัญหา และปรับวิธีแก้เมื่อพบข้อผิดพลาดผ่านตาชั่งสมดุลจำลอง',
+  responsibility: {role: 'การประสานงานและพัฒนาระบบ', keywords: ['จัดการคลังโค้ดและเว็บสาธิต', 'เชื่อมหน้าเลือกบทกับเนื้อหา', 'บันทึกความก้าวหน้าในเบราว์เซอร์', 'กำหนดโครงสร้างข้อมูลร่วม', 'ประสานอาจารย์และรวบรวมรายงาน']}
  },
  {
   problem: 'เข้าใจแนวคิดพื้นฐานคลาดเคลื่อน ตีความโจทย์และเชื่อมโยงความสัมพันธ์ผิด ทำให้คำนวณคลาดเคลื่อน',
   medium: 'กิจกรรมสำรวจอัตราส่วน สัดส่วน และร้อยละ',
-  outcome: 'ฝึกตีความโจทย์ เชื่อมโยงความสัมพันธ์ระหว่างอัตราส่วน สัดส่วน และร้อยละ และคำนวณแก้โจทย์ปัญหาได้อย่างถูกต้อง'
+  outcome: 'ฝึกตีความโจทย์ เชื่อมโยงความสัมพันธ์ระหว่างอัตราส่วน สัดส่วน และร้อยละ และคำนวณแก้โจทย์ปัญหาได้อย่างถูกต้อง',
+  responsibility: {role: 'การออกแบบสื่อและภาพประกอบ', keywords: ['จัดทำแบบหน้าจอสำหรับพัฒนา', 'จัดทำสื่อและภาพประกอบ', 'กำหนดรูปแบบกราฟและแผนภูมิ', 'กำหนดชื่อแกน หน่วย และตัวเลข', 'ตรวจสอบหน้าจอจริง']}
  },
  {
   problem: 'อ่านพิกัดลบผิด เขียนกราฟจากสมการไม่ถูก และไม่เห็นความเชื่อมโยงกับตาราง',
   medium: 'กิจกรรมสำรวจสมการ ตาราง และกราฟ',
-  outcome: 'ฝึกเชื่อมโยงสมการ ตาราง และกราฟ เขียนกราฟความสัมพันธ์เชิงเส้น และอธิบายการเปลี่ยนแปลงของกราฟเมื่อค่า a และ b ในสมการ y = ax + b เปลี่ยน'
+  outcome: 'ฝึกเชื่อมโยงสมการ ตาราง และกราฟ เขียนกราฟความสัมพันธ์เชิงเส้น และอธิบายการเปลี่ยนแปลงของกราฟเมื่อค่า a และ b ในสมการ y = ax + b เปลี่ยน',
+  responsibility: {role: 'การพัฒนาฟังก์ชันและเนื้อหาคณิตศาสตร์', keywords: ['จัดทำเนื้อหาและเฉลย 25 หัวข้อ', 'พัฒนาระบบตอบคำถามร่วม', 'พัฒนากิจกรรมบทละ 1 ชุด', 'จัดแยกไฟล์เนื้อหาตามบท', 'ใช้ข้อมูลชุดเดียวในตาราง กราฟ และเฉลย']}
  },
  {
   problem: 'อ่านหมวดหมู่ หน่วย หรือมาตราส่วนคลาดเคลื่อน ทำให้เปรียบเทียบข้อมูลหรือหาผลต่างผิด',
   medium: 'กิจกรรมตอบคำถามจากแผนภูมิบน Maths New Gen',
-  outcome: 'ฝึกอ่าน เปรียบเทียบ และแปลความหมายข้อมูลจากแผนภูมิผ่านกิจกรรมตอบคำถามบนเว็บไซต์'
+  outcome: 'ฝึกอ่าน เปรียบเทียบ และแปลความหมายข้อมูลจากแผนภูมิผ่านกิจกรรมตอบคำถามบนเว็บไซต์',
+  responsibility: {role: 'การออกแบบประสบการณ์และส่วนติดต่อผู้ใช้ (UX/UI)', keywords: ['ออกแบบลำดับการใช้งานของผู้เรียน', 'กำหนดปุ่ม คำสั่ง และผลย้อนกลับ', 'ออกแบบการเลือกจุดและกรอกพิกัด', 'ทดสอบบนมือถือและคอมพิวเตอร์', 'ส่งมอบแบบและบันทึกปัญหาใน GitHub']}
  }
 ];
 const lessonSlide = (chapter, title) => {
- const {problem, medium, outcome} = lessonContent[chapter - 1];
+ const {problem, medium, outcome, responsibility} = lessonContent[chapter - 1];
  const purpose = `เพื่อพัฒนาบทเรียนออนไลน์แบบโต้ตอบ เรื่อง ${title} สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 1 ภาคเรียนที่ 2 โดยใช้สไลด์ HTML แบบโต้ตอบบนเว็บไซต์ Maths New Gen`;
  return ['วัตถุประสงค์', S(`01 · Individual Objectives · บทที่ ${chapter}`, title, `
   <div class="body lesson-layout">
@@ -720,6 +814,12 @@ const lessonSlide = (chapter, title) => {
     <section class="lesson-objectives">
      <h4>วัตถุประสงค์</h4><p>${purpose}</p>
      <p class="lesson-outcome">เพื่อให้นักเรียนได้${outcome}</p>
+    </section>
+    <section class="lesson-responsibility" aria-label="หน้าที่รับผิดชอบ">
+     <h4>${responsibility.role}</h4>
+     <ul class="lesson-keywords" role="list">
+      ${responsibility.keywords.map(keyword => `<li>${keyword}</li>`).join('')}
+     </ul>
     </section>
    </div>
   </div>`)];
@@ -737,7 +837,7 @@ const contents = [
  ['Base Line and Fundamental Theories', ['baseline']],
  ['Knowledge Integration', ['integration']],
  ['Individual Objectives', ['objectives', 'lesson-1', 'lesson-2', 'lesson-3', 'lesson-4']],
- ['Mathematical Problem-Solving Procedures', ['procedures', 'process-1', 'process-2', 'process-3']],
+ ['Integrating Mathematics into Educational Innovation', ['procedures', 'process-1', 'process-2', 'process-3', 'process-4']],
  ['Preliminary Expected Mathematical Outcomes', ['outcomes']],
  ['Project Timeline', ['project-timeline']]
 ];
@@ -750,6 +850,7 @@ const topicTitles = {
  'process-1': 'Step by step',
  'process-2': 'Mathematical Methods Applied in the Website',
  'process-3': 'Tools and Software Used',
+ 'process-4': 'Web Development Workflow',
  thanks: 'Thank You'
 };
 const slideIconPaths = {
@@ -803,7 +904,7 @@ const baselineDemo = ['สาธิต MathVerse', S('Topic 2', topicTitles.base
    <button type="button" class="baseline-demo-action" data-baseline-detail="build" aria-haspopup="dialog">How It Was Built</button>
    <button type="button" class="baseline-demo-action" data-baseline-detail="theories" aria-haspopup="dialog">Fundamental Theories</button>
   </div>
- </div>`)];
+ </div>`, 'โครงงานต้นแบบและทฤษฎีพื้นฐาน')];
 const courses = [
  ['EDU66-113', 'Psychology for Teachers', 'จิตวิทยาสำหรับครู', 'ศึกษาแนวคิดและทฤษฎีทางจิตวิทยาการเรียนรู้ จิตวิทยาการศึกษา จิตวิทยาวัยรุ่น การบริหารจัดการชั้นเรียน การให้คำปรึกษาและการแนะแนว เพื่อนำไปประยุกต์ใช้ในการส่งเสริมและพัฒนาผู้เรียนตามศักยภาพ'],
  ['EDU66-211', 'Media and Technology for Education and Learning', 'สื่อและเทคโนโลยีเพื่อการศึกษาและการเรียนรู้', 'ศึกษาแนวคิดและทฤษฎีเกี่ยวกับสื่อและเทคโนโลยีทางการศึกษา การเลือกใช้และประเมินสื่อดิจิทัล การรู้เท่าทันสื่อ การเป็นพลเมืองดิจิทัล ตลอดจนการออกแบบ ผลิต และประเมินสื่อการเรียนรู้โดยคำนึงถึงคุณธรรม จริยธรรม และกฎหมายที่เกี่ยวข้อง'],
@@ -845,6 +946,15 @@ const toolPreviews = [
  ['mng-teacher-preview.png','Database · ระบบครู / Admin ในต้นแบบ MNG','ฐานข้อมูลใช้เก็บข้อมูลนักเรียนและคะแนน เพื่อให้ครูเรียกดูและติดตามผลการเรียนได้'],
  ['tool-github-screenshot.png','GitHub · คลังโค้ดโครงงาน MNG','ใช้เก็บไฟล์โครงงาน ติดตามประวัติการแก้ไข และแบ่งปันโค้ดให้สมาชิกทั้งสี่คนทำงานร่วมกัน']
 ];
+const webDevelopmentSteps = [
+ ['Project Setup', 'ตั้งค่าโครงการ', 'VS Code · HTML · CSS · JavaScript', 'อาจารย์สอนให้เริ่มจากเปิดโฟลเดอร์โครงการใน VS Code สร้าง index.html และเชื่อมไฟล์ CSS กับ JavaScript จากนั้นเปิดหน้าเว็บในเบราว์เซอร์เพื่อตรวจผลหลังแก้โค้ด', 'tool-vscode-screenshot.png', 'VS Code พร้อมหน้าเว็บ MNG'],
+ ['Login Flow', 'พัฒนาหน้าเข้าสู่ระบบ', 'แบบฟอร์ม · ตรวจข้อมูล', 'สร้างแบบฟอร์มเข้าสู่ระบบ ตรวจว่ากรอกข้อมูลครบและตรงกับบัญชีในต้นแบบ ถ้าตรวจผ่านจึงเปิดหน้าหลัก หากข้อมูลผิดหรือไม่ครบจะแสดงข้อความให้แก้ไข', 'login-flow-final.png', 'หน้าเข้าสู่ระบบของต้นแบบ MNG'],
+ ['Navigation &amp; UI', 'ออกแบบหน้าจอและเชื่อมหน้า', 'Figma · เมนู · หน้าเรียน', 'ใช้ Figma วางแบบหน้าจอ ใช้ HTML และ CSS สร้างเมนู หน้าเลือกบท และหน้ากิจกรรม แล้วใช้ JavaScript แสดงเนื้อหาตามบทที่ผู้เรียนเลือก', 'navigation-flow-final.png', 'หน้าหลักพร้อมเมนูบทเรียนของต้นแบบ MNG'],
+ ['Lesson Data Structure', 'จัดโครงสร้างข้อมูลบทเรียน', 'บทเรียน → หัวข้อย่อย → ระยะเวลาสื่อ', 'ในไฟล์ app.js ข้อมูลหลักสูตรเก็บเป็นรายการบทเรียน แต่ละบทมี title สำหรับชื่อบท และ units สำหรับรายการหัวข้อย่อย โดยเก็บชื่อเรื่องคู่กับระยะเวลาของสื่อ JavaScript จึงนำข้อมูลชุดเดียวกันไปสร้างรายการบทเรียนบนหน้าจอได้', 'lesson-data-structure.png', 'ผังเชื่อมโครงสร้าง curriculum ใน app.js กับรายการหัวข้อที่ผู้เรียนเห็น'],
+ ['Event Handling &amp; Calculation', 'รับคำสั่งและคำนวณ', 'รับค่า → ตรวจตัวเลข → แทนค่า → แสดงผล', 'เมื่อผู้เรียนกดตรวจคำตอบ JavaScript จะตรวจว่าค่าที่กรอกเป็นตัวเลข แล้วแทนค่าในสมการและเปรียบเทียบผลทั้งสองข้าง เช่น เมื่อกรอก x = 4 ในโจทย์ 2x + 3 = 11 ทั้งสองข้างมีค่า 11 โปรแกรมจึงแสดงว่าตอบถูก พร้อมวิธีแทนค่าให้ผู้เรียนตรวจสอบ', 'equation-calculation-flow.png', 'ผังรับคำสั่ง ตรวจข้อมูล คำนวณ และแสดงผลจากตัวอย่างสมการ 2x + 3 = 11'],
+ ['Data Storage', 'จัดเก็บข้อมูล', 'localStorage · แผนต่อยอด Google Sheets', 'ต้นแบบเก็บข้อมูลในเบราว์เซอร์ด้วย localStorage ส่วนแผนต่อยอดคือเมื่อนักเรียนส่งแบบทดสอบ ให้ Google Apps Script รับผลและเพิ่มหนึ่งแถวใน Google Sheets เพื่อให้ครูเปิดดูคะแนนตามห้องหรือบทเรียนได้ ตารางในภาพใช้ข้อมูลสมมติ', 'mng-teacher-preview.png', 'หน้าครูและ Admin ในต้นแบบ MNG'],
+ ['Testing &amp; Version Control', 'ตรวจสอบและจัดการเวอร์ชัน', 'ตรวจผล · GitHub', 'เปรียบเทียบผลที่คาดหวังกับผลจริง เช่น กรอกคำตอบถูก ผิด หรือเว้นว่าง ตรวจการแสดงผลบนมือถือและคอมพิวเตอร์ และใช้ GitHub เก็บโค้ดกับประวัติการแก้ไข', 'tool-github-screenshot.png', 'หน้าคลังโค้ด MNG บน GitHub']
+];
 const procedureText = ([english, thai]) => `<span class="procedure-text"><span lang="en">${english}</span><span lang="th">${thai}</span></span>`;
 const procedureTable = (left, right, rows, previews = false) => `
  <table class="procedure-table">
@@ -853,11 +963,12 @@ const procedureTable = (left, right, rows, previews = false) => `
    ? `<button type="button" class="procedure-preview-trigger" aria-controls="toolPreview" aria-expanded="false">${procedureText(name)}</button>`
    : procedureText(name)}</th><td>${procedureText(use)}</td></tr>`).join('')}</tbody>
  </table>`;
-const sectionDivider = (title, heading = '', accent = '') => ({
+const sectionDivider = (title, translation, heading = '', accent = '') => ({
  t:title,
  s:[[title, `<div class="section-divider${heading ? ' section-divider--procedures' : ''}">
   <img class="section-divider-image" src="img/section-divider.png" alt="${heading ? '' : title}">
-  ${heading ? `<h3 lang="en">${heading} <span>${accent}</span></h3>` : ''}
+  ${heading ? `<div class="section-divider-copy"><h3 lang="en">${heading} <span>${accent}</span></h3><p class="section-divider-translation" lang="th">${translation}</p></div>`
+   : `<p class="section-divider-translation" lang="th">${translation}</p>`}
  </div>`]]
 });
 const roadmapPhases = [
@@ -945,20 +1056,33 @@ const T={
     <strong lang="en">${english}</strong>
    </button>`
   ).join('')}</div>`)]]},
- objectives:sectionDivider(contents[4][0]),
+ objectives:sectionDivider(contents[4][0], 'วัตถุประสงค์รายบท'),
  'lesson-1':{t:topicTitles['lesson-1'],s:[lessonSlide(1,topicTitles['lesson-1'])]},
  'lesson-2':{t:topicTitles['lesson-2'],s:[lessonSlide(2,topicTitles['lesson-2'])]},
  'lesson-3':{t:topicTitles['lesson-3'],s:[lessonSlide(3,topicTitles['lesson-3'])]},
  'lesson-4':{t:topicTitles['lesson-4'],s:[lessonSlide(4,topicTitles['lesson-4'])]},
- procedures:sectionDivider(contents[5][0], 'Mathematical', 'Problem-Solving Procedures'),
- 'process-1':{t:topicTitles['process-1'],s:[['6 ขั้นตอน',S('5.1 · Mathematical Problem-Solving Procedures',topicTitles['process-1'],`
+ procedures:sectionDivider(contents[5][0], 'ขั้นตอนการนำคณิตศาสตร์มาบูรณาการในการพัฒนานวัตกรรมทางการศึกษา', 'Integrating Mathematics', 'into Educational Innovation'),
+ 'process-1':{t:topicTitles['process-1'],s:[['6 ขั้นตอน',S('5.1 · Integrating Mathematics into Educational Innovation',topicTitles['process-1'],`
   <ol class="body procedure-steps">${projectSteps.map(([title, detail], i) =>
    `<li class="procedure-switch"><span class="procedure-number">${String(i + 1).padStart(2, '0')}</span><div><h4>${procedureText(title)}</h4><p>${procedureText(detail)}</p></div></li>`
   ).join('')}</ol>`)]]},
- 'process-2':{t:topicTitles['process-2'],s:[['วิธีทางคณิตศาสตร์',S('5.2 · Mathematical Problem-Solving Procedures',topicTitles['process-2'],
+ 'process-2':{t:topicTitles['process-2'],s:[['วิธีทางคณิตศาสตร์',S('5.2 · Integrating Mathematics into Educational Innovation',topicTitles['process-2'],
   procedureTable(['Website Feature', 'กลไกภายในเว็บไซต์'], ['Mathematics Used', 'ความรู้ทางคณิตศาสตร์ที่ใช้'], mathematicalMethods))]]},
- 'process-3':{t:topicTitles['process-3'],s:[['เครื่องมือ',S('5.3 · Mathematical Problem-Solving Procedures',topicTitles['process-3'],
+ 'process-3':{t:topicTitles['process-3'],s:[['เครื่องมือ',S('5.3 · Integrating Mathematics into Educational Innovation',topicTitles['process-3'],
   procedureTable(['Tool', 'เครื่องมือ'], ['How It Was Used', 'การนำไปใช้'], projectTools, true))]]},
+ 'process-4':{t:topicTitles['process-4'],s:[['การพัฒนาเว็บไซต์',S('5.4 · Integrating Mathematics into Educational Innovation',topicTitles['process-4'],`
+  <ol class="body workflow-path" aria-label="กระบวนการพัฒนาเว็บไซต์ 7 ขั้นตอน">
+   ${webDevelopmentSteps.map(([english, thai, key], i) => `
+    <li>
+     <button type="button" class="workflow-button" data-workflow-step="${i}" aria-expanded="false" aria-controls="toolPreview">
+     <span class="workflow-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+     <strong lang="en">${english}</strong>
+     <span class="workflow-label">${thai}</span>
+     <span class="workflow-key">${key}</span>
+     </button>
+     ${i < webDevelopmentSteps.length - 1 ? '<span class="workflow-arrow" aria-hidden="true"></span>' : ''}
+    </li>`).join('')}
+  </ol>`, 'กระบวนการพัฒนาเว็บไซต์ Maths New Gen')]]},
  outcomes:{t:topicTitles.outcomes,s:[['ผลลัพธ์',S('ผลลัพธ์ทางคณิตศาสตร์เบื้องต้นที่คาดหวัง',topicTitles.outcomes,`
   <div class="body outcomes-layout">
    <iframe class="outcomes-demo" src="./MNG_Interactive.html" title="สื่อคณิตศาสตร์เชิงโต้ตอบ Maths New Gen"></iframe>
@@ -993,6 +1117,7 @@ $('cards').innerHTML = `
  ${menuCard('process-1', topicTitles['process-1'])}
  ${menuCard('process-2', topicTitles['process-2'])}
  ${menuCard('process-3', topicTitles['process-3'])}
+ ${menuCard('process-4', topicTitles['process-4'])}
  ${menuHeading('outcomes', '03 · Outcomes', 6)}
  <div class="outcomes-card">
   ${menuCard('outcomes', topicTitles['outcomes'], 6)}
@@ -1108,16 +1233,28 @@ document.addEventListener('click', event => {
 const viewportObservers = new WeakMap();
 const toolPreview = $('toolPreview');
 const toolPreviewNav = $('toolPreviewNav');
-toolPreviewNav.innerHTML = '<p class="tool-preview-count" id="toolPreviewCount" aria-live="polite"></p>' +
- projectTools.map(([name],index) => `<button type="button" data-tool-choice="${index}" title="${name[0]}" aria-label="${index + 1}. ${name[0]}">${index + 1}</button>`).join('');
-const toolChoices = [...toolPreviewNav.querySelectorAll('[data-tool-choice]')];
+const previewGroups = {
+ tools: toolPreviews,
+ workflow: webDevelopmentSteps.map(([english, label, , detail, image, alt]) => [image, label, detail, alt, english])
+};
+let previewGroup;
+let toolChoices = [];
+const setPreviewGroup = group => {
+ if (previewGroup === group) return;
+ previewGroup = group;
+ toolPreviewNav.dataset.previewGroup = group;
+ toolPreviewNav.setAttribute('aria-label', group === 'workflow' ? 'เลือกขั้นตอนการพัฒนาเว็บไซต์' : 'เลือกรายการเครื่องมือ');
+ toolPreviewNav.innerHTML = '<p class="tool-preview-count" id="toolPreviewCount" aria-live="polite"></p>' +
+  previewGroups[group].map(([,caption], index) => `<button type="button" data-tool-choice="${index}" aria-label="${index + 1}. ${caption}">${index + 1}</button>`).join('');
+ toolChoices = [...toolPreviewNav.querySelectorAll('[data-tool-choice]')];
+};
 let activeToolRow;
 let toolPreviewTimer;
 let toolPreviewPinned = false;
 const hideToolPreview = () => {
  clearTimeout(toolPreviewTimer);
  if (!activeToolRow) return;
- activeToolRow.querySelector('button').setAttribute('aria-expanded','false');
+ previewTrigger(activeToolRow).setAttribute('aria-expanded','false');
  toolPreview.hidePopover();
  activeToolRow = null;
  toolPreviewPinned = false;
@@ -1128,13 +1265,40 @@ const scheduleToolPreviewClose = () => {
   if (!toolPreviewPinned && !toolPreview.matches(':hover,:focus-within') && !activeToolRow?.matches(':hover,:focus-within')) hideToolPreview();
  }, 300);
 };
+const previewTrigger = row => row.matches('button') ? row : row.querySelector('button');
 const selectToolPreview = index => {
- const [image,caption,description] = toolPreviews[index];
- $('toolPreviewCaption').textContent = caption;
+ const entries = previewGroups[previewGroup];
+ const [image,caption,description,alt = caption,english] = entries[index];
+ const heading = $('toolPreviewCaption');
+ heading.textContent = caption;
+ if (english) {
+  const englishTitle = document.createElement('span');
+  englishTitle.lang = 'en';
+  englishTitle.textContent = english.replaceAll('&amp;', '&');
+  const thaiTitle = document.createElement('span');
+  thaiTitle.lang = 'th';
+  thaiTitle.textContent = caption;
+  heading.replaceChildren(englishTitle, ' · ', thaiTitle);
+ }
  $('toolPreviewDescription').textContent = description;
- $('toolPreviewImage').src = 'img/' + image;
- $('toolPreviewImage').alt = caption;
- $('toolPreviewCount').textContent = `${index + 1} / ${toolPreviews.length}`;
+ const previewImage = $('toolPreviewImage');
+ let hasComparison = false;
+ toolPreview.querySelectorAll('[data-comparison-step]').forEach(comparison => {
+  const visible = previewGroup === 'workflow' && Number(comparison.dataset.comparisonStep) === index;
+  comparison.hidden = !visible;
+  if (!visible) return;
+  hasComparison = true;
+  comparison.querySelectorAll('img[data-src]').forEach(item => {
+   item.src = item.dataset.src;
+   item.removeAttribute('data-src');
+  });
+ });
+ previewImage.hidden = hasComparison;
+ if (!hasComparison) {
+  previewImage.src = 'img/' + image;
+  previewImage.alt = alt;
+ }
+ $('toolPreviewCount').textContent = `${index + 1} / ${entries.length}`;
  toolChoices.forEach((choice,i) => {
   if (i === index) choice.setAttribute('aria-current','true');
   else choice.removeAttribute('aria-current');
@@ -1143,10 +1307,12 @@ const selectToolPreview = index => {
 const showToolPreview = row => {
  clearTimeout(toolPreviewTimer);
  if (toolPreviewPinned || activeToolRow === row) return;
- activeToolRow?.querySelector('button').setAttribute('aria-expanded','false');
- selectToolPreview(Number(row.dataset.toolRow));
+ if (activeToolRow) previewTrigger(activeToolRow).setAttribute('aria-expanded','false');
+ const isWorkflow = row.hasAttribute('data-workflow-step');
+ setPreviewGroup(isWorkflow ? 'workflow' : 'tools');
+ selectToolPreview(Number(isWorkflow ? row.dataset.workflowStep : row.dataset.toolRow));
  activeToolRow = row;
- row.querySelector('button').setAttribute('aria-expanded','true');
+ previewTrigger(row).setAttribute('aria-expanded','true');
  if (!toolPreview.matches(':popover-open')) toolPreview.showPopover();
 };
 toolPreview.addEventListener('pointerenter',() => clearTimeout(toolPreviewTimer));
@@ -1160,7 +1326,7 @@ toolPreviewNav.addEventListener('click',event => {
 });
 $('toolPreviewClose').onclick = hideToolPreview;
 document.addEventListener('pointerdown',event => {
- if (!event.target.closest('[data-tool-row],#toolPreview')) hideToolPreview();
+ if (!event.target.closest('[data-tool-row],[data-workflow-step],#toolPreview')) hideToolPreview();
 });
 for (const slideFrame of [$('frame'),$('mframe')]) {
  slideFrame.addEventListener('pointerover',event => {
@@ -1178,12 +1344,12 @@ for (const slideFrame of [$('frame'),$('mframe')]) {
   if (activeToolRow?.contains(event.target)) scheduleToolPreviewClose();
  });
  slideFrame.addEventListener('click',event => {
-  const row = event.target.closest('[data-tool-row]');
+  const row = event.target.closest('[data-tool-row],[data-workflow-step]');
   if (!row) return;
   toolPreviewPinned = false;
   showToolPreview(row);
   toolPreviewPinned = true;
-  if (!event.detail) toolChoices[Number(row.dataset.toolRow)].focus();
+  if (!event.detail) toolChoices[Number(row.dataset.workflowStep ?? row.dataset.toolRow)].focus();
  });
 }
 const renderSlide = (frame, html) => {
